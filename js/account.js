@@ -293,15 +293,21 @@
     const at = Date.now();
     await api('PUT', `/obj?key=${encodeURIComponent(slot)}&at=${at}&dev=${dev()}&base=0&force=1`, { raw: await pack(await app.collect()) });
   }
+  /* 7 Dec (user: "stored in many places, lots of chances to restore"): besides the 7 daily copies the server now keeps, by itself,
+     one copy a week (8 weeks), one a month (12 months), one before every big shrink (the 10 newest) and a copy a day in a second,
+     separate store (kind "store2"). All of them are listed here, newest first; any of them can be brought back. */
+  const KIND = (slot) => (/^d$/.test(slot) ? 'day' : slot[0] === 'w' ? 'week' : slot[0] === 'm' ? 'month' : slot[0] === 'x' ? 'safety' : 'store2');
   async function days() {
     if (!app) return [];
-    const meta = await api('GET', '/meta'), out = [];
-    for (let d = 0; d < 7; d++) { const m = meta.objs[app.key + '@' + d]; if (m) out.push({ slot: d, at: m.at, size: m.size }); }
+    const meta = await api('GET', '/meta'), out = [], pre = app.key + '@';
+    for (const [k, m] of Object.entries(meta.objs)) if (k.startsWith(pre)) { const slot = k.slice(pre.length); out.push({ slot, kind: KIND(slot), at: m.at, size: m.size }); }
+    try { const mr = await api('GET', '/mirrors?key=' + app.key); (mr.list || []).forEach((m) => out.push({ slot: m.slot, kind: 'store2', at: m.at, size: m.size })); } catch (e) { /* the second store is optional */ }
     return out.sort((a, b) => b.at - a.at);
   }
   // Bring back one daily copy: it becomes the newest copy (and is sent online at once); what was on the phone is kept by app.apply.
   async function restoreDay(slot) {
-    const obj = await download(app.key + '@' + slot);
+    slot = String(slot);
+    const obj = slot[0] === 'k' ? await unpack(await api('GET', '/mirror?key=' + app.key + '&slot=' + slot)) : await download(app.key + '@' + slot);
     quietN++;
     try { await app.apply(obj, 'day'); } finally { quietN--; }
     const s = getSt(); s.dirty = Date.now(); putSt(s);
