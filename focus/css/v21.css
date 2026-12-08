@@ -316,3 +316,12 @@ textarea.essay{min-height:220px}
 /* bend while scrolling (as Teacher with "Bend while scrolling" on): the lens stays on while the page moves, so the glass changes live */
 html.g2-lens #tabs,html.g2-lens #tabs.mv{-webkit-backdrop-filter:url(#g2lens-tabs) blur(2.5px) saturate(1.8) brightness(1.06);backdrop-filter:url(#g2lens-tabs) blur(2.5px) saturate(1.8) brightness(1.06);
   background:linear-gradient(180deg,rgba(255,255,255,.75),rgba(255,255,255,.6))}
+/* 8 Dec phone fix: pin the app to the screen like Teacher (.tp{position:fixed;inset:0}). 100dvh came out taller than the visible
+   screen on his Redmi, so the page moved and the tab bar slid under the gesture bar. Nothing outside #app can scroll. */
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+#app,html #app{position:fixed;top:0;bottom:0;left:0;right:0;height:auto;margin:0 auto;max-width:430px;border-radius:0;box-shadow:none}
+.top .tl,.top .tl>*{margin-top:0}
+/* 8 Dec: the lens used a springy curve; on a long jump (Today -> Coach) the overshoot carried it past the end of the bar.
+   iPhone curve now: glides in and stops exactly on the tab. While the finger slides it follows the finger with no delay. */
+#tabs .tk{transition:transform .42s cubic-bezier(.32,.72,0,1),width .42s cubic-bezier(.32,.72,0,1),scale .3s cubic-bezier(.32,.72,0,1),box-shadow .3s}
+#tabs.sliding .tk{transition:width .2s,scale .3s cubic-bezier(.32,.72,0,1),box-shadow .3s}
