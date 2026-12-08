@@ -1,4 +1,4 @@
-/* Focus 2 — core: helpers, dates, icons, saved state, navigation (tabs + iPhone push/pop + Android back), glass sheets,
+﻿/* Focus 2 — core: helpers, dates, icons, saved state, navigation (tabs + iPhone push/pop + Android back), glass sheets,
    toast, swipe stack, segmented control, iPhone wheel picker, growing numbers, reward. Screens live in their own files. */
 'use strict';
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
@@ -138,7 +138,7 @@ function dropLayer(close){const i=layers.indexOf(close);if(i>=0){layers.splice(i
 
 function setTabUI(){
   const bar=$('#tabs');if(!bar)return;$$('button',bar).forEach(b=>b.classList.toggle('on',b.dataset.t===tab));
-  const on=$('button.on',bar),k=$('.tk',bar);if(on&&k){k.style.width=on.offsetWidth+'px';k.style.transform=`translate3d(${on.offsetLeft}px,0,0)`}
+  const on=$('button.on',bar),k=$('.tk',bar);if(on&&k){k.style.width=on.offsetWidth+'px';k.style.translate=on.offsetLeft+'px 0'}
 }
 function switchTab(t){if(t===tab&&stack.length===1){stack[0].el.scrollTo({top:0,behavior:'smooth'});return}buzz(6);mountTab(t,true)}
 /* the tab bar like Teacher's: press and slide along it, the glass lens follows the finger, the tab under it lights up,
@@ -151,7 +151,7 @@ function bindTabSlide(){
   const move=x=>{if(!st)return false;
     if(!st.on){if(Math.abs(x-st.x0)<6)return false;st.on=true;bar.classList.add('sliding')}
     const bs=$$('button',bar),r=bar.getBoundingClientRect(),w=bs[0].offsetWidth,x0=bs[0].offsetLeft,x1=bs[bs.length-1].offsetLeft,xx=Math.min(x1,Math.max(x0,x-r.left-w/2));
-    k.style.width=w+'px';k.style.transform=`translate3d(${xx}px,0,0)`;
+    k.style.width=w+'px';k.style.translate=xx+'px 0';
     const over=bs.reduce((bi,b,i)=>Math.abs(b.offsetLeft-xx)<Math.abs(bs[bi].offsetLeft-xx)?i:bi,0);
     if(over!==st.over){if(st.over>=0)buzz(4);st.over=over;bs.forEach((b,i)=>b.classList.toggle('on',i===over))}return true};
   const end=()=>{const s=st;st=null;bar.classList.remove('sliding');if(!s||!s.on)return;tabSlid=Date.now();

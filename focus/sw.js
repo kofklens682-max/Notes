@@ -2,7 +2,7 @@
 // the whole new version, and the "New version" toast or Settings > Update the app switches to it.
 // Only "focus-" caches are ours (this site also hosts Notes and Budget). PDFs, Word files and pictures are saved the first
 // time they are opened, so they open offline after that. The Gemini voice lines have their own cache (focus-voice-v1, kept).
-const VERSION = 'focus-v2.1.1';
+const VERSION = 'focus-v2.1.2';
 const SHELL = ['./', './index.html', './css/app.css', './css/clock.css', './css/screens.css', './css/apple.css', './css/v21.css',
   './js/grammar.js', './js/content.js', './js/basics.js', './js/core.js', './js/engine.js', './js/ui21.js', './js/sound.js', './js/tools.js', './js/clock.js', './js/wiki.js',
   './js/orb.js', './js/islands.js', './js/synonyms.js', './js/grammar-extra.js', './js/today.js', './js/plan.js', './js/plan-page.js',

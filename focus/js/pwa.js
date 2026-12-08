@@ -2,7 +2,7 @@
    Replaces Focus 1 at the same address. Focus 1's data stays on the phone under its own key (focus-draft-v2), untouched.
    Focus 1's coach reminders (if they were on) are switched off once, so no old messages keep coming. */
 'use strict';
-const APP_VERSION='2.1.1';
+const APP_VERSION='2.1.2';
 let swReg=null,swNew=false;
 function toastUpdate(){toast('New version ready · tap Update in Settings')}
 async function applyUpdate(){

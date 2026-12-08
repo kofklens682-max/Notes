@@ -1,4 +1,4 @@
-/* Focus 2.1 (5th review, 8 Dec) — loaded last. Copies Teacher: header place and size, tab bar place and size, solid round
+﻿/* Focus 2.1 (5th review, 8 Dec) — loaded last. Copies Teacher: header place and size, tab bar place and size, solid round
    header buttons, juicy gradient cards with a glass shine, white glass widgets with colored 3D tiles, bold white pills.
    Main color = Electric Indigo #4338FF. No phone frame on a computer. */
 :root{--acc:#4338FF;--acc2:#7A70FF;--tint:rgba(67,56,255,.10);--ind:#4338FF;--ink:#15171C;--g8:#8E8E93;
@@ -323,5 +323,5 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 .top .tl,.top .tl>*{margin-top:0}
 /* 8 Dec: the lens used a springy curve; on a long jump (Today -> Coach) the overshoot carried it past the end of the bar.
    iPhone curve now: glides in and stops exactly on the tab. While the finger slides it follows the finger with no delay. */
-#tabs .tk{transition:transform .42s cubic-bezier(.32,.72,0,1),width .42s cubic-bezier(.32,.72,0,1),scale .3s cubic-bezier(.32,.72,0,1),box-shadow .3s}
+#tabs .tk{transform:none;transition:translate .42s cubic-bezier(.32,.72,0,1),width .42s cubic-bezier(.32,.72,0,1),scale .3s cubic-bezier(.32,.72,0,1),box-shadow .3s}
 #tabs.sliding .tk{transition:width .2s,scale .3s cubic-bezier(.32,.72,0,1),box-shadow .3s}
