@@ -1,0 +1,111 @@
+/* Clock: dark glass full screen over a moving background */
+.ck{color:#fff;background:#07070F}
+.ck-bg{position:absolute;inset:0;z-index:0;overflow:hidden}
+.ck-bg canvas{position:absolute;inset:0;width:100%;height:100%}
+.ck-bg i{position:absolute;width:75%;height:50%;border-radius:50%;filter:blur(70px);opacity:.55;will-change:transform}
+.ck-bg i:nth-child(1){left:-15%;top:-5%;animation:blob1 22s ease-in-out infinite alternate}
+.ck-bg i:nth-child(2){right:-20%;top:35%;animation:blob2 27s ease-in-out infinite alternate}
+.ck-bg i:nth-child(3){left:5%;bottom:-10%;animation:blob3 31s ease-in-out infinite alternate}
+.ck .fbar{gap:8px}
+.ck-x{width:40px;height:40px;border-radius:50%;flex:none;display:grid;place-items:center;background:rgba(255,255,255,.12);border:.5px solid rgba(255,255,255,.2);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.ck-x svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.ck-tabs{flex:1;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding:3px;border-radius:999px;background:rgba(255,255,255,.1);border:.5px solid rgba(255,255,255,.16);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.ck-tabs::-webkit-scrollbar{display:none}
+.ck-tabs button{flex:none;height:34px;padding:0 13px;border-radius:999px;font-size:14px;font-weight:600;color:rgba(255,255,255,.7);transition:background .3s,color .3s}
+.ck-tabs button.on{background:rgba(255,255,255,.92);color:#111}
+.ck .fbody{padding-bottom:110px}
+.ck-dock{position:absolute;z-index:3;left:16px;right:16px;bottom:max(16px,env(safe-area-inset-bottom));display:flex;gap:8px;padding:6px;border-radius:24px;background:rgba(255,255,255,.1);border:.5px solid rgba(255,255,255,.18);-webkit-backdrop-filter:blur(20px) saturate(1.6);backdrop-filter:blur(20px) saturate(1.6);transition:transform .45s var(--ease),opacity .3s}
+.ck-dock button{flex:1;height:50px;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11.5px;font-weight:600;color:rgba(255,255,255,.85)}
+.ck-dock button:active{background:rgba(255,255,255,.12)}
+.ck-dock svg{width:21px;height:21px;stroke:#fff;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+html.ckfocus .ck .fbar,html.ckfocus .ck-dock{opacity:.0;pointer-events:none;transform:translate3d(0,20px,0)}
+html.ckfocus .ck .fbar{transform:translate3d(0,-20px,0)}
+html.ckfocus .ck::after{content:"⤢";position:absolute;right:14px;top:14px;z-index:5;color:rgba(255,255,255,.3);font-size:20px}
+
+/* ring */
+.ck-ring{position:relative;width:min(84vw,310px);aspect-ratio:1;margin:18px auto 0}
+.ck-ring svg{width:100%;height:100%;filter:drop-shadow(0 0 22px rgba(165,163,255,.35))}
+.ck-in{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.ck-in small{font-size:15px;font-weight:600;color:rgba(255,255,255,.7);max-width:70%;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ck-in b{font-size:clamp(54px,17vw,70px);font-weight:300;letter-spacing:-1.5px;font-variant-numeric:tabular-nums}
+.ck-in span{font-size:15px;color:rgba(255,255,255,.65);display:flex;align-items:center;gap:4px}
+.ck-in span svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2}
+.ck-ctl{display:flex;justify-content:space-between;align-items:center;margin:22px 6px 0}
+.ck-cb{width:86px;height:86px;border-radius:50%;font-size:17px;font-weight:600;position:relative;background:rgba(255,149,0,.22);color:#FFB547;border:.5px solid rgba(255,255,255,.08);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.ck-cb::after{content:"";position:absolute;inset:3px;border-radius:50%;border:2px solid #07070F;opacity:.6}
+.ck-cb.grn{background:rgba(48,209,88,.25);color:#4CE07A}.ck-cb.red{background:rgba(255,69,58,.25);color:#FF6B60}
+.ck-cb.gray{background:rgba(255,255,255,.14);color:#fff}.ck-cb.org{background:rgba(255,149,0,.24);color:#FFB547}
+.ck-cb:disabled{opacity:.4}
+.ck-set .wheel{height:220px;-webkit-mask-image:linear-gradient(180deg,transparent,#000 28%,#000 72%,transparent);mask-image:linear-gradient(180deg,transparent,#000 28%,#000 72%,transparent)}
+.ck .wheel .band{background:rgba(255,255,255,.12)}
+.ck .wcol{width:70px}.ck .wcol .wi{color:#fff;font-size:24px}
+.ck .wheel .unit{font-size:15px;color:rgba(255,255,255,.75);width:46px}
+.ck .chip{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.16);color:#fff}
+.ck-pre{justify-content:flex-start;margin-top:8px}
+.ck-row{display:flex;align-items:center;gap:10px;margin-top:14px;padding:0 16px;height:50px;border-radius:14px;background:rgba(255,255,255,.1)}
+.ck-row span{font-size:16px;color:rgba(255,255,255,.7)}
+.ck-row input{flex:1;border:0;background:none;outline:0;color:#fff;font-size:16px;text-align:right}
+.ck-row input::placeholder{color:rgba(255,255,255,.35)}
+.ck-hint{text-align:center;font-size:13.5px;color:rgba(255,255,255,.55);margin-top:8px}
+.ck-title{font-size:26px;font-weight:800;letter-spacing:-.4px;margin:12px 4px 10px}
+
+/* stopwatch */
+.ck-swface{margin-top:18px;cursor:pointer}
+.ck-swd{text-align:center;font-size:clamp(64px,21vw,86px);font-weight:200;letter-spacing:-2px;padding:60px 0 40px;font-variant-numeric:tabular-nums}
+.ck-dial{width:min(84vw,310px);margin:0 auto;display:block}
+.ck-laps{margin-top:16px;border-top:.5px solid rgba(255,255,255,.15)}
+.ck-lap{display:flex;justify-content:space-between;padding:12px 6px;border-bottom:.5px solid rgba(255,255,255,.15);font-size:17px}
+.ck-lap b{font-weight:500;font-variant-numeric:tabular-nums}
+.ck-lap.best{color:#4CE07A}.ck-lap.worst{color:#FF6B60}
+
+/* rounds */
+.ck-steps{display:flex;flex-direction:column;gap:10px}
+.ck-step{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-radius:20px;background:rgba(255,255,255,.1);border:.5px solid rgba(255,255,255,.14)}
+.ck-step > span{font-size:17px;font-weight:600}
+.ck-step > div{display:flex;align-items:center;gap:12px}
+.ck-step b{font-size:30px;font-weight:700;min-width:46px;text-align:center}
+.ck-step small{color:rgba(255,255,255,.6);width:26px;margin-left:-8px}
+.ck-step button{width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.16);font-size:24px;line-height:1;color:#fff}
+.ck-sum{text-align:center;margin:14px 0 6px;font-size:15px;color:rgba(255,255,255,.75)}
+.ck-dots{display:flex;justify-content:center;gap:8px;margin-top:14px}
+.ck-dots i{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.2)}
+.ck-dots i.on{background:#A5A3FF}.ck-dots i.cur{background:#fff;box-shadow:0 0 10px #fff}
+
+/* exam */
+.ck-exams{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.ck-ex{padding:16px;border-radius:24px;text-align:left;background:rgba(255,255,255,.1);border:.5px solid rgba(255,255,255,.16);display:flex;flex-direction:column;gap:4px;min-height:150px;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.ck-ex svg{width:28px;height:28px;stroke:#fff;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;margin-bottom:auto}
+.ck-ex b{font-size:19px}.ck-ex span{font-size:28px;font-weight:700}.ck-ex small{font-size:12.5px;color:rgba(255,255,255,.6);line-height:1.3}
+
+/* clocks */
+.ck-seg{margin:10px 0 6px}
+.ck .seg{background:rgba(255,255,255,.12)}.ck .seg button{color:#fff}.ck .seg .knob{background:rgba(255,255,255,.3)}
+.ck-big{display:flex;justify-content:center;margin-top:16px}
+.ck-big svg{max-width:84vw;height:auto}
+.ck-dig{text-align:center;font-size:44px;font-weight:300;margin-top:12px;font-variant-numeric:tabular-nums}
+.ck-legend{display:flex;flex-wrap:wrap;gap:8px 14px;justify-content:center;margin-top:16px;font-size:13px;color:rgba(255,255,255,.8)}
+.ck-legend span{display:flex;align-items:center;gap:6px}.ck-legend i{width:10px;height:10px;border-radius:3px}
+.ck-world{display:flex;flex-direction:column;gap:2px;margin:10px 0 16px}
+.ck-wc{display:flex;align-items:center;gap:14px;padding:10px 4px;border-bottom:.5px solid rgba(255,255,255,.14)}
+.ck-wc .tx{flex:1}.ck-wc .tx b{font-size:19px;display:block}.ck-wc .tx small{font-size:13.5px;color:rgba(255,255,255,.6)}
+.ck-wt{font-size:34px;font-weight:300}
+.ck-wdel{width:30px;height:30px;border-radius:50%;background:rgba(255,59,48,.3);display:grid;place-items:center}
+.ck-wdel svg{width:14px;height:14px;stroke:#fff;stroke-width:2.6}
+.btn.gl svg{stroke:#fff;fill:none;stroke-width:2.4}
+
+/* dark sheets for sounds/backgrounds */
+.sheet.dark{background:rgba(28,28,36,.86);color:#fff}
+.sheet.dark .sbar button{color:#A5A3FF}
+.sheet.dark .g{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.12);box-shadow:none}
+.sheet.dark .hdr,.sheet.dark .foot{color:rgba(255,255,255,.55)}
+.sheet.dark .row + .row .rc::before{background:rgba(255,255,255,.12)}
+.snd-b{width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.14);display:grid;place-items:center;flex:none}
+.snd-b svg{width:16px;height:16px;fill:#fff;stroke:none}
+.snd.on .snd-b{background:var(--acc)}
+.snd-r{width:100%;margin-top:6px;accent-color:#A5A3FF;height:4px}
+.bg-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding-top:6px}
+.bg-o{height:110px;border-radius:20px;position:relative;overflow:hidden;border:2px solid transparent;display:flex;align-items:flex-end;padding:10px 12px;font-weight:600;font-size:14px;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.5)}
+.bg-o.on{border-color:#fff;box-shadow:0 0 0 2px var(--acc)}
+.ck .seg button{color:#fff!important}.ck .seg button:not(.on){opacity:.6}
+.full .fbody{overflow-x:clip}
+#scrim{z-index:54}.sheet{z-index:55}

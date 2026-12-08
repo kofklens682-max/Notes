@@ -1,0 +1,281 @@
+[
+ {
+  "id": "food-1-words",
+  "title": "Food & diet · Monday — Topic words",
+  "kind": "words",
+  "topic": "food",
+  "gram": null,
+  "file": "files/food/food-1-words.pdf",
+  "pages": 4
+ },
+ {
+  "id": "food-2-collocations",
+  "title": "Food & diet · Tuesday — Collocations",
+  "kind": "colS",
+  "topic": "food",
+  "gram": null,
+  "file": "files/food/food-2-collocations.pdf",
+  "pages": 4
+ },
+ {
+  "id": "food-3-phrasal",
+  "title": "Food & diet · Wednesday — Phrasal verbs and expressions",
+  "kind": "phr",
+  "topic": "food",
+  "gram": null,
+  "file": "files/food/food-3-phrasal.pdf",
+  "pages": 3
+ },
+ {
+  "id": "food-week",
+  "title": "Food & diet · Week 1 — complete pack",
+  "kind": "week",
+  "topic": "food",
+  "gram": null,
+  "file": "files/food/food-week.pdf",
+  "pages": 12
+ },
+ {
+  "id": "gram-inversion",
+  "title": "Grammar — Inversion",
+  "kind": "grammar",
+  "topic": null,
+  "gram": "Inversion",
+  "file": "files/grammar/inversion.pdf",
+  "pages": 4
+ },
+ {
+  "id": "gram-cleft-sentences",
+  "title": "Grammar — Cleft sentences",
+  "kind": "grammar",
+  "topic": null,
+  "gram": "Cleft sentences",
+  "file": "files/grammar/cleft-sentences.pdf",
+  "pages": 4
+ },
+ {
+  "id": "gram-inverted-conditionals",
+  "title": "Grammar — Inverted conditionals",
+  "kind": "grammar",
+  "topic": null,
+  "gram": "Inverted conditionals",
+  "file": "files/grammar/inverted-conditionals.pdf",
+  "pages": 4
+ },
+ {
+  "id": "gram-mixed-conditionals",
+  "title": "Grammar — Mixed conditionals",
+  "kind": "grammar",
+  "topic": null,
+  "gram": "Mixed conditionals",
+  "file": "files/grammar/mixed-conditionals.pdf",
+  "pages": 4
+ },
+ {
+  "id": "gram-participle-clauses",
+  "title": "Grammar — Participle clauses",
+  "kind": "grammar",
+  "topic": null,
+  "gram": "Participle clauses",
+  "file": "files/grammar/participle-clauses.pdf",
+  "pages": 5
+ },
+ {
+  "id": "gram-nominalisation",
+  "title": "Grammar — Nominalisation",
+  "kind": "grammar",
+  "topic": null,
+  "gram": "Nominalisation",
+  "file": "files/grammar/nominalisation.pdf",
+  "pages": 4
+ },
+ {
+  "id": "gram-advanced-passive",
+  "title": "Grammar — Advanced passive",
+  "kind": "grammar",
+  "topic": null,
+  "gram": "Advanced passive",
+  "file": "files/grammar/advanced-passive.pdf",
+  "pages": 4
+ },
+ {
+  "id": "gram-hedging",
+  "title": "Grammar — Hedging",
+  "kind": "grammar",
+  "topic": null,
+  "gram": "Hedging",
+  "file": "files/grammar/hedging.pdf",
+  "pages": 4
+ },
+ {
+  "id": "gram-fronting-and-emphasis",
+  "title": "Grammar — Fronting and emphasis",
+  "kind": "grammar",
+  "topic": null,
+  "gram": "Fronting and emphasis",
+  "file": "files/grammar/fronting-and-emphasis.pdf",
+  "pages": 4
+ },
+ {
+  "id": "gram-subjunctive",
+  "title": "Grammar — Subjunctive",
+  "kind": "grammar",
+  "topic": null,
+  "gram": "Subjunctive",
+  "file": "files/grammar/subjunctive.pdf",
+  "pages": 4
+ },
+ {
+  "id": "gram-concession",
+  "title": "Grammar — Concession",
+  "kind": "grammar",
+  "topic": null,
+  "gram": "Concession",
+  "file": "files/grammar/concession.pdf",
+  "pages": 5
+ },
+ {
+  "id": "gram-advanced-relative-clauses",
+  "title": "Grammar — Advanced relative clauses",
+  "kind": "grammar",
+  "topic": null,
+  "gram": "Advanced relative clauses",
+  "file": "files/grammar/advanced-relative-clauses.pdf",
+  "pages": 4
+ },
+ {
+  "id": "gram-reduced-relative-clauses",
+  "title": "Grammar — Reduced relative clauses",
+  "kind": "grammar",
+  "topic": null,
+  "gram": "Reduced relative clauses",
+  "file": "files/grammar/reduced-relative-clauses.pdf",
+  "pages": 4
+ },
+ {
+  "id": "gram-modal-perfects",
+  "title": "Grammar — Modal perfects",
+  "kind": "grammar",
+  "topic": null,
+  "gram": "Modal perfects",
+  "file": "files/grammar/modal-perfects.pdf",
+  "pages": 4
+ },
+ {
+  "id": "gram-causatives",
+  "title": "Grammar — Causatives",
+  "kind": "grammar",
+  "topic": null,
+  "gram": "Causatives",
+  "file": "files/grammar/causatives.pdf",
+  "pages": 4
+ },
+ {
+  "id": "gram-wish-if-only-would-rather",
+  "title": "Grammar — Wish, if only, would rather",
+  "kind": "grammar",
+  "topic": null,
+  "gram": "Wish, if only, would rather",
+  "file": "files/grammar/wish-if-only-would-rather.pdf",
+  "pages": 4
+ },
+ {
+  "id": "gram-advanced-comparatives",
+  "title": "Grammar — Advanced comparatives",
+  "kind": "grammar",
+  "topic": null,
+  "gram": "Advanced comparatives",
+  "file": "files/grammar/advanced-comparatives.pdf",
+  "pages": 5
+ },
+ {
+  "id": "gram-ellipsis-and-substitution",
+  "title": "Grammar — Ellipsis and substitution",
+  "kind": "grammar",
+  "topic": null,
+  "gram": "Ellipsis and substitution",
+  "file": "files/grammar/ellipsis-and-substitution.pdf",
+  "pages": 4
+ },
+ {
+  "id": "gram-reporting-verbs",
+  "title": "Grammar — Reporting verbs",
+  "kind": "grammar",
+  "topic": null,
+  "gram": "Reporting verbs",
+  "file": "files/grammar/reporting-verbs.pdf",
+  "pages": 4
+ },
+ {
+  "id": "gram-gerund-vs-infinitive-meaning",
+  "title": "Grammar — Gerund vs infinitive meaning",
+  "kind": "grammar",
+  "topic": null,
+  "gram": "Gerund vs infinitive meaning",
+  "file": "files/grammar/gerund-vs-infinitive-meaning.pdf",
+  "pages": 4
+ },
+ {
+  "id": "gram-future-perfect-and-continuous",
+  "title": "Grammar — Future perfect and continuous",
+  "kind": "grammar",
+  "topic": null,
+  "gram": "Future perfect and continuous",
+  "file": "files/grammar/future-perfect-and-continuous.pdf",
+  "pages": 4
+ },
+ {
+  "id": "gram-articles-with-abstract-nouns",
+  "title": "Grammar — Articles with abstract nouns",
+  "kind": "grammar",
+  "topic": null,
+  "gram": "Articles with abstract nouns",
+  "file": "files/grammar/articles-with-abstract-nouns.pdf",
+  "pages": 4
+ },
+ {
+  "id": "gram-academic-linking",
+  "title": "Grammar — Academic linking",
+  "kind": "grammar",
+  "topic": null,
+  "gram": "Academic linking",
+  "file": "files/grammar/academic-linking.pdf",
+  "pages": 4
+ },
+ {
+  "id": "gram-dependent-prepositions",
+  "title": "Grammar — Dependent prepositions",
+  "kind": "grammar",
+  "topic": null,
+  "gram": "Dependent prepositions",
+  "file": "files/grammar/dependent-prepositions.pdf",
+  "pages": 4
+ },
+ {
+  "id": "gram-punctuation-and-semicolons",
+  "title": "Grammar — Punctuation and semicolons",
+  "kind": "grammar",
+  "topic": null,
+  "gram": "Punctuation and semicolons",
+  "file": "files/grammar/punctuation-and-semicolons.pdf",
+  "pages": 4
+ },
+ {
+  "id": "gram-c2-collocations-and-idioms",
+  "title": "Grammar — C2 collocations and idioms",
+  "kind": "grammar",
+  "topic": null,
+  "gram": "C2 collocations and idioms",
+  "file": "files/grammar/c2-collocations-and-idioms.pdf",
+  "pages": 4
+ },
+ {
+  "id": "gram-discourse-markers",
+  "title": "Grammar — Discourse markers",
+  "kind": "grammar",
+  "topic": null,
+  "gram": "Discourse markers",
+  "file": "files/grammar/discourse-markers.pdf",
+  "pages": 4
+ }
+]

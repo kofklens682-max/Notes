@@ -1,0 +1,58 @@
+[
+ {
+  "file": "files/food/write-t2-1.docx",
+  "task": 2,
+  "i": 0,
+  "q": "In many countries, traditional foods are being replaced by fast food. This has a negative impact on families, individuals, and society. To what extent do you agree or disagree?",
+  "picture": false
+ },
+ {
+  "file": "files/food/write-t2-2.docx",
+  "task": 2,
+  "i": 1,
+  "q": "Some people say that to prevent illness and disease, governments should focus more on reducing environmental pollution and housing problems. To what extent do you agree or disagree?",
+  "picture": false
+ },
+ {
+  "file": "files/food/write-t2-3.docx",
+  "task": 2,
+  "i": 2,
+  "q": "Some people think that governments should ban unhealthy food, such as sugary drinks and fast food, to improve public health. Others believe people should be free to choose what they eat. Discuss both views and give your own opinion.",
+  "picture": false
+ },
+ {
+  "file": "files/food/write-t2-4.docx",
+  "task": 2,
+  "i": 3,
+  "q": "Food waste is a serious global problem. What are the main causes of food waste, and what can individuals and governments do to reduce it?",
+  "picture": false
+ },
+ {
+  "file": "files/food/write-t1-1.docx",
+  "task": 1,
+  "i": 0,
+  "q": "Growing pineapples and preparing them for consumption or processing",
+  "picture": true
+ },
+ {
+  "file": "files/food/write-t1-2.docx",
+  "task": 1,
+  "i": 1,
+  "q": "Sugar production and consumption in India, 2001–2011",
+  "picture": true
+ },
+ {
+  "file": "files/food/write-t1-3.docx",
+  "task": 1,
+  "i": 2,
+  "q": "Banana prices in four countries, 1994–2004",
+  "picture": true
+ },
+ {
+  "file": "files/food/write-t1-4.docx",
+  "task": 1,
+  "i": 3,
+  "q": "Home tasks (cooking, cleaning, pet care, house repair): % of women and men, and time spent",
+  "picture": true
+ }
+]
