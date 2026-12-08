@@ -55,22 +55,19 @@ function isleSheet(i){
 PAGES.progress=()=>{
   const ess=S.essays.filter(e=>e.band),tk=S.talks.filter(t=>t.band);
   const [e0,e1,en]=firstLast(ess,e=>e.band),[s0,s1,sn]=firstLast(tk,t=>t.band);
-  const mist=S.ai.mem.filter(m=>m.k==='mistake'),beat=mist.filter(m=>m.beat),open=mist.filter(m=>!m.beat).sort((a,b)=>(b.n||1)-(a.n||1));
+  const wr=S.essays.filter(e=>e.res||e.band!=null),wn2=wr.filter(e=>String(e.task||'2')!=='1').length; // 9 Dec: writing = how many written, no bands
   const cc=courseCount(),tp=curTopic(),n=stepsDone(tp.id),wl=wordsLearned();
   const dlt=(a,b)=>{const d=+(b-a).toFixed(1);return d>0?`<em class="up">↑ ${d}</em>`:d<0?`<em class="dn">↓ ${-d}</em>`:'<em class="eq">=</em>'};
   const tvn=(lbl,ic,c,a,b,k,what)=>`<div class="wg tvw"><div class="wg-h">${tile(ic,c)}<span>${lbl}</span>${a!=null&&k>1?dlt(a,b):''}</div>
     ${a==null?`<div class="wg-big t3">—</div><small class="wg-s">after your first ${what}</small>`:`<div class="tv3"><span class="old">${(+a).toFixed(1)}</span><i>→</i><b>${(+b).toFixed(1)}</b></div><small class="wg-s">${k} ${what}${k===1?'':'s'} · first → latest</small>`}</div>`;
   return {html:`${topBar('Progress',cc.done+' of '+cc.total+' steps done')}
     <div class="hdr">Then vs now</div>
-    <div class="wgrid">${tvn('Writing','pen','c-blu',e0,e1,en,'essay')}${tvn('Speaking','mic','c-red',s0,s1,sn,'mock')}
+    <div class="wgrid"><div class="wg tvw" data-a="open" data-p="checks"><div class="wg-h">${tile('pen','c-blu')}<span>Writing</span></div>
+        <div class="wg-big"><b data-grow="${wr.length}">${wr.length}</b></div><small class="wg-s">${wn2} essay${wn2===1?'':'s'} · ${wr.length-wn2} report${wr.length-wn2===1?'':'s'}</small></div>${tvn('Speaking','mic','c-red',s0,s1,sn,'mock')}
       <div class="wg tvw" data-a="tab" data-t="learn"><div class="wg-h">${tile('check','c-grn')}<span>Steps done</span></div>
         <div class="wg-ring sm">${ringSvg(n/7,'#34C759',54,8)}<b>${n}<small>/7</small></b></div><small class="wg-s">in ${esc(tp.name)}</small></div>
       <div class="wg tvw" data-a="open" data-p="words"><div class="wg-h">${tile('words','c-org')}<span>Words</span>${wl.nw?`<em class="up">+${wl.nw}</em>`:''}</div>
         <div class="wg-big"><b data-grow="${wl.n}">${wl.n}</b></div><small class="wg-s">words and phrases learned</small></div></div>
-    <div class="hdr">Mistakes I beat<span class="hs">${beat.length} beaten</span></div>
-    <div class="g list">${open.slice(0,6).map(m=>`<div class="row static">${tile('target','c-red')}<div class="rc"><div class="tx">${esc(m.t)}<small>seen ${m.n||1}×</small></div><button class="gpill sm" data-a="beat" data-t="${esc(m.t)}">${ico('check')} Beaten</button></div></div>`).join('')}
-      ${beat.slice(-5).reverse().map(m=>`<div class="row static">${tile('check','c-grn')}<div class="rc"><div class="tx"><s class="t2">${esc(m.t)}</s><small>beaten ${m.beat?fmtShort(m.beat):''}</small></div></div></div>`).join('')}
-      ${!mist.length?'<div class="empty"><b>Nothing yet</b>The coach notes your repeated mistakes when it checks an essay or an answer. They show here, and move down when you beat them.</div>':''}</div>
     <div class="hdr">Your islands<span class="hs">tap one to sail</span></div>${islandWorld()}`,after:el=>mountWorld(el)};
 };
 ACT.beat=b=>{const m=S.ai.mem.find(x=>x.t===b.dataset.t);if(m){m.beat=today();save();reward('Beaten');refresh()}};

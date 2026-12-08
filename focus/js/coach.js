@@ -72,7 +72,7 @@ PAGES.coach=()=>{
     ${VST.via==='phone'&&VST.why!=='set'?`<div class="co-vnote">${ico('sound')}${esc(voiceWhy())}</div>`:''}
     <div class="co3e">
       <button class="wg co-t" data-a="mock" data-m="practice">${pic('practice')}<b>Practice</b><small>Mock test questions at your pace</small></button>
-      <button class="wg co-t" data-a="open" data-p="essay">${pic('essay')}<b>Essay check</b><small>Paste, photo or Task 1 · band + fixes</small></button>
+      <button class="wg co-t" data-a="open" data-p="essay">${pic('essay')}<b>Essay check</b><small>Grammar + vocabulary feedback</small></button>
       <button class="wg co-t" data-a="call">${pic('askme')}<b>Ask me</b><small>Talk about anything, by voice</small></button></div>
     ${checksHtml(4)}
     ${ph.length?`<div class="hdr">Upgrades to keep<span class="hs">${ph.length}</span></div><div class="g list">${ph.slice(-5).reverse().map(p=>`<div class="row static"><div class="rc"><div class="tx"><b>${esc(p.to)}</b><small>instead of “${esc(p.from)}”${p.why?' · '+esc(p.why):''}</small></div><button class="gpill sm" data-a="phOk" data-t="${esc(p.to)}">Keep</button><button class="mini-b red" data-a="phNo" data-t="${esc(p.to)}" aria-label="Remove">${ico('close')}</button></div></div>`).join('')}</div>`:''}
@@ -82,7 +82,7 @@ PAGES.coach=()=>{
 };
 /* "Your last checks": mocks, checked essays and talks, newest first */
 function allChecks(){return [...S.talks.filter(t=>t.band!=null).map(t=>({date:t.date,band:t.band,ic:'mic',c:'c-red',t:t.mode==='exam'?'Speaking mock':'Speaking practice',s:t.n+' answers'})),
-  ...S.essays.filter(e=>e.band!=null).map(e=>({date:e.date,band:e.band,ic:'pen',c:'c-org',t:'Writing Task '+(e.task||2),s:(e.q||'').slice(0,60),p:'essay',id:e.key})),
+  ...S.essays.filter(e=>e.res).map(e=>({date:e.date,band:e.res.summary?null:e.band,ic:'pen',c:'c-org',t:'Writing Task '+(e.task||2),s:(e.q||'').slice(0,60),p:'essay',id:e.key})),
   ...(S.ai.calls||[]).map((c,i)=>({date:c.date,ic:'chat',c:'c-blu',t:'Talk with the coach',s:Math.max(1,Math.round(c.secs/60))+' min · '+c.msgs.filter(m=>m.r==='u').length+' turns',p:'talk',id:String(i)}))].sort((a,b)=>a.date<b.date?1:-1)}
 function checksHtml(n,bare){const L=allChecks();const row=x=>`<div class="row ${x.p?'':'static'}" ${x.p?`data-a="open" data-p="${x.p}" data-id="${esc(x.id)}"`:''}>${tile(x.ic,x.c)}<div class="rc"><div class="tx">${esc(x.t)}<small>${esc(fmtShort(x.date))}${x.s?' · '+esc(x.s):''}</small></div>${x.band!=null?`<span class="band-b">${(+x.band).toFixed(1)}</span>`:''}${x.p?chev:''}</div></div>`;
   return (bare?'':`<div class="hdr">Your last checks${L.length>n?`<button data-a="open" data-p="checks">Show all ${L.length}</button>`:''}</div>`)+(L.length?`<div class="g list">${L.slice(0,n).map(row).join('')}</div>`:`<div class="g pad t2 pnote">Your mocks, essay checks and talks show up here.</div>`)}
@@ -118,7 +118,7 @@ PAGES.essay=arg=>{
     <textarea class="inp g essay" id="es" placeholder="Type or paste it here…">${esc(e.text||'')}</textarea>
     ${e.photo?`<div class="g attach"><img src="${e.photo}" alt=""><div class="at-b"><span class="t2">Photo of your handwriting</span><button class="gpill sm red" data-a="esDrop" data-k="photo">${ico('trash')} Remove</button></div></div>`
       :`<button class="addbox sm" data-a="esPick" data-k="photo">${ico('image')}<b>Or a photo of your handwriting</b></button>`}
-    <div class="sp"></div><button class="ibig w" id="esChk">${ico('spark')} ${e.res?'Check again':'Get my band'}</button>
+    <div class="sp"></div><button class="ibig w" id="esChk">${ico('spark')} ${e.res?'Check again':'Get feedback'}</button>
     <div id="esRes">${e.res?essayRes(e.res,e):''}</div>`,
     after:el=>{const ta=$('#es',el),q=$('#esQ',el),wc=()=>{const n=(ta.value.match(/\S+/g)||[]).length;$('#wcN',el).textContent=n+' words · aim '+aim+'+';$('#wcN',el).classList.toggle('ok',n>=aim)};wc();
       ta.addEventListener('input',()=>{wc();e.text=ta.value;save()});q.addEventListener('input',()=>{e.q=q.value;save()});
@@ -137,13 +137,24 @@ async function essayCheck(el,e){
   try{const body={text:e.text,question:e.q,task:'Task '+e.task};
     if(e.task==='1'&&e.chart)body.chart=e.chart.startsWith('data:')?e.chart:await imgData(e.chart).catch(()=>undefined);
     if(e.photo)body.photo=e.photo;
-    const r=await ai('write',body);e.res=r;e.band=r.band;e.date=today();if(r.transcript&&!e.text.trim())e.text=r.transcript;
-    (r.marked||[]).slice(0,30).forEach(m=>{if(m.kind==='grammar'||m.kind==='word')S.mistakes.push({from:m.from,to:m.to,why:m.why,at:today(),src:'essay'})});save();refresh();reward('Checked','band '+r.band);
-  }catch(err){toast(e.photo&&words<30&&err.code==='short'?'Reading handwriting needs the AI update (waiting for your OK)':err.message);b.disabled=false;b.innerHTML=ico('spark')+' Get my band'}
+    const r=await ai('write',body);e.res=r;delete e.band;e.done=1;e.date=today();if(r.transcript&&!e.text.trim())e.text=r.transcript;
+    (r.marked||[]).slice(0,30).forEach(m=>{if(m.kind==='grammar'||m.kind==='word')S.mistakes.push({from:m.from,to:m.to,why:m.why,at:today(),src:'essay'})});save();refresh();reward('Checked',(r.marked||[]).length+' fixes');
+  }catch(err){toast(err.message);b.disabled=false;b.innerHTML=ico('spark')+' Get feedback'}
 }
 function essayRes(r,e){
   const cr=r.crit||{},nm={tr:'Task',cc:'Coherence',lr:'Vocabulary',gra:'Grammar'},text=(e&&e.text)||'';
   const missed=aiProfile().targetWords.filter(w=>!new RegExp('\\b'+w.split(' ')[0].replace(/[^a-z-]/gi,''),'i').test(text)).slice(0,6);
+  if(r.summary!=null){ /* 9 Dec, his words: no band, "feedback on vocab and grammar and suggests improvements" */
+    const M=r.marked||[],gr=M.filter(m=>m.kind==='grammar'||m.kind==='punct'),vo=M.filter(m=>m.kind!=='grammar'&&m.kind!=='punct');
+    const fixes=(L,t)=>L.length?sec(t,L.length+'',`<div class="g list">${L.map(m=>`<div class="row static"><div class="rc"><div class="tx"><s>${esc(m.from)}</s> → <b>${esc(m.to)}</b><small>${esc(m.why)}</small></div></div></div>`).join('')}</div>`):'';
+    return `<div class="g pad" style="margin-top:14px;line-height:1.5;font-size:15.5px"><b style="display:block;margin-bottom:4px">Your language</b>${esc(r.summary)}</div>
+    ${(r.good||[]).length?sec('What you did well','',`<div class="g list">${r.good.map(g=>`<div class="row static">${tile('star','c-grn')}<div class="rc"><div class="tx">${esc(g.t)}${g.ex?`<small>“${esc(g.ex)}”</small>`:''}</div></div></div>`).join('')}</div>`):''}
+    ${(r.tips||[]).length?sec('How to improve','',`<div class="g list">${r.tips.map((t,i)=>`<div class="row static"><span class="band-b sm">${i+1}</span><div class="rc"><div class="tx">${esc(t.t)}${t.from?`<small><s>${esc(t.from)}</s><br><b style="color:#15171C">${esc(t.to||'')}</b></small>`:''}</div></div></div>`).join('')}</div>`):''}
+    ${fixes(gr,'Grammar fixes')}${fixes(vo,'Vocabulary fixes')}
+    ${missed.length?sec('Topic words you did not use','try one',`<div class="g pad"><div class="subs">${missed.map(w=>`<span>${esc(w)}</span>`).join('')}</div></div>`):''}
+    ${(r.synonyms||[]).length?sec('Better words','',`<div class="g list">${r.synonyms.map(s=>`<div class="row static"><div class="rc"><div class="tx"><b>${esc(s.word)}</b><small>${esc((s.alts||[]).join(' · '))}</small></div></div></div>`).join('')}</div>`):''}
+    ${r.better?sec('Your weakest paragraph, better','',`<div class="g pad" style="line-height:1.55;font-size:15.5px">${esc(r.better)}</div>`):''}`;
+  }
   return `<div class="jc jband" style="--c:#4338FF"><div><small>Your band</small><b data-grow="${r.band||0}">0</b></div>
     <div class="crit">${Object.keys(nm).map(k=>cr[k]?`<div><b>${cr[k].band}</b><small>${nm[k]}</small></div>`:'').join('')}</div></div>
     ${Object.keys(nm).some(k=>cr[k]&&cr[k].why)?`<div class="g list" style="margin-top:12px">${Object.keys(nm).map(k=>cr[k]&&cr[k].why?`<div class="row static"><span class="band-b sm">${cr[k].band}</span><div class="rc"><div class="tx">${nm[k]}<small>${esc(cr[k].why)}</small></div></div></div>`:'').join('')}</div>`:''}
@@ -158,9 +169,11 @@ ACT.essayTimer=b=>openClock('timer',{start:{mode:'timer',secs:(b.dataset.t==='1'
 const GREET=['Hey! How is your day going so far?','Hi there. What have you been up to today?','Hello! Anything interesting happen today?','Hey, good to hear you. What is on your mind?'];
 ACT.call=()=>startCall();
 function startCall(){
-  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-  if(!SR){toast('Voice talk needs Chrome');return}
-  const C={msgs:[],on:true,muted:false,t0:Date.now(),rec:null,busy:false};
+  /* 9 Dec: no SpeechRecognition any more (on Android it plays the Google beep at every start and stop). The app keeps one
+     microphone stream open for the whole call, records each turn itself, notices when he stops talking (1.3 s of quiet)
+     and sends the audio to the AI, which writes what he said and answers in one go. */
+  if(!window.MediaRecorder||!navigator.mediaDevices){toast('Voice talk needs Chrome');return}
+  const C={msgs:[],on:true,muted:false,t0:Date.now(),rec:null,busy:false,ms:null,ac:null,an:null,buf:null,iv:0,stopRec:null};
   const el=document.createElement('div');el.className='full call';$('#app').appendChild(el);
   el.innerHTML=`<div class="fbar"><span></span><span class="cl-t" id="clT">0:00</span><span></span></div>
     <div class="cl-top"><div class="cl-who">Coach</div><div class="cl-st" id="clS">Calling…</div></div>
@@ -170,28 +183,47 @@ function startCall(){
   const orb=typeof Orb!=='undefined'?Orb.mount($('#clOrb',el),{size:210}):null;
   const st=t=>{$('#clS',el).textContent=t},tick=setInterval(()=>{const s=Math.round((Date.now()-C.t0)/1000);$('#clT',el).textContent=Math.floor(s/60)+':'+pad2(s%60)},1000);
   const draw=()=>{$('#clTr',el).innerHTML=C.msgs.map(m=>`<div class="cl-m ${m.r}">${esc(m.t)}${m.note&&m.note.to?`<small>Say it like this: <b>${esc(m.note.to)}</b></small>`:''}</div>`).join('');const tr=$('#clTr',el);tr.scrollTop=tr.scrollHeight};
-  const close=fromBack=>{if(!C.on)return;C.on=false;clearInterval(tick);try{C.rec&&C.rec.abort()}catch(e){}stopVoice();orb&&orb.destroy();
+  const close=fromBack=>{if(!C.on)return;C.on=false;clearInterval(tick);C.stopRec&&C.stopRec();try{C.ms&&C.ms.getTracks().forEach(t=>t.stop());C.ac&&C.ac.close()}catch(e){}stopVoice();orb&&orb.destroy();
     if(C.msgs.some(m=>m.r==='u')){(S.ai.calls=S.ai.calls||[]).push({date:today(),at:C.t0,secs:Math.round((Date.now()-C.t0)/1000),msgs:C.msgs});
       C.msgs.forEach(m=>{if(m.note&&m.note.to&&!S.ai.phrases.some(p=>p.to===m.note.to))S.ai.phrases.push({from:m.note.from||'',to:m.note.to,why:'from your talk',ok:false,at:today()})});save()}
     el.classList.remove('on');setTimeout(()=>el.remove(),550);if(!fromBack)dropLayer(onBack);if(tab==='coach')refreshSoon()};
   const onBack=()=>close(true);addLayer(onBack);$('#clEnd',el).onclick=()=>close(false);
   $('#clMute',el).onclick=()=>{C.muted=!C.muted;$('#clMute',el).classList.toggle('on',C.muted);$('#clMute span',el).textContent=C.muted?'Unmute':'Mute';
-    if(C.muted){try{C.rec&&C.rec.abort()}catch(e){}st('Muted')}else if(!C.busy)listen()};
+    if(C.muted){C.stopRec&&C.stopRec();orb&&orb.state('idle');st('Muted')}else if(!C.busy)listen()};
   $('#clO',el).onclick=()=>{if(C.busy==='speak'){stopVoice();C.busy=false;listen()}}; // tap the orb = interrupt and talk
   requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add('on')));
   const say=async t=>{C.busy='speak';st('Speaking…');await speak(t,orb);C.busy=false};
-  function listen(){
-    if(!C.on||C.muted||C.busy)return;let fin='',lvl=0;const r=new SR();C.rec=r;r.lang='en-GB';r.interimResults=true;r.continuous=false;r.maxAlternatives=1;
-    st('Listening…');orb&&orb.state('listen');$('#clL',el).textContent='';
-    r.onresult=ev=>{let it='';for(let i=ev.resultIndex;i<ev.results.length;i++){const x=ev.results[i];if(x.isFinal)fin+=x[0].transcript;else it+=x[0].transcript}$('#clL',el).textContent=(fin+' '+it).trim();lvl=1;orb&&orb.level(.6)};
-    r.onerror=ev=>{if(ev.error==='not-allowed'||ev.error==='service-not-allowed'){toast('The microphone is blocked');C.muted=true;st('Microphone blocked')}};
-    r.onend=()=>{if(C.rec!==r)return;C.rec=null;orb&&orb.state('idle');const t=fin.trim();if(!C.on)return;if(t)answer(t);else if(!C.muted)setTimeout(listen,250)};
-    try{r.start()}catch(e){setTimeout(listen,400)}
+  async function mic(){
+    if(C.ms)return true;
+    try{C.ms=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}})}
+    catch(e){toast('The microphone is blocked');C.muted=true;$('#clMute',el).classList.add('on');st('Microphone blocked');return false}
+    C.ac=new (window.AudioContext||window.webkitAudioContext)();C.an=C.ac.createAnalyser();C.an.fftSize=512;C.ac.createMediaStreamSource(C.ms).connect(C.an);C.buf=new Uint8Array(C.an.fftSize);return true;
   }
-  async function answer(t){
-    C.msgs.push({r:'u',t});$('#clL',el).textContent='';draw();C.busy='think';st('Thinking…');orb&&orb.state('think');let r;
-    try{r=await ai('talk',{msgs:C.msgs.slice(-16)})}catch(e){if(e.code==='missing'){try{r=await ai('coach',{msgs:C.msgs.slice(-12)})}catch(e2){r={reply:e2.message}}}else r={reply:e.message}}
-    if(!C.on)return;const reply=String(r.reply||'Sorry, say that again?');C.msgs.push({r:'a',t:reply,note:r.note||null});draw();C.busy=false;await say(reply);if(C.on)listen();
+  const level=()=>{C.an.getByteTimeDomainData(C.buf);let s=0;for(let i=0;i<C.buf.length;i++){const d=(C.buf[i]-128)/128;s+=d*d}return Math.sqrt(s/C.buf.length)};
+  async function listen(){
+    if(!C.on||C.muted||C.busy||C.rec)return;
+    if(!await mic()||!C.on||C.muted||C.busy||C.rec)return;
+    try{C.ac.state==='suspended'&&C.ac.resume()}catch(e){}
+    const chunks=[],rec=new MediaRecorder(C.ms);C.rec=rec;rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);rec.start(250);
+    st('Listening…');orb&&orb.state('listen');$('#clL',el).textContent='';
+    const t0=performance.now();let prev=t0,floor=0,nF=0,spoke=0,loud=0,talk=0;
+    const finish=keep=>{if(C.rec!==rec)return;C.rec=null;clearInterval(C.iv);
+      rec.onstop=()=>{orb&&orb.state('idle');if(!C.on)return;if(keep)answer(new Blob(chunks,{type:rec.mimeType||'audio/webm'}));else if(!C.muted)listen()};try{rec.stop()}catch(e){}};
+    C.stopRec=()=>{if(C.rec!==rec)return;C.rec=null;clearInterval(C.iv);rec.onstop=null;try{rec.stop()}catch(e){}};
+    C.iv=setInterval(()=>{const now=performance.now(),lv=level(),dt=now-prev;prev=now;
+      if(now-t0<350){floor=(floor*nF+lv)/(++nF);return} // the room's own noise, measured first
+      const thr=Math.max(.022,floor*2.6);orb&&orb.level(Math.min(1,lv*7));
+      if(lv>thr){talk+=dt;loud=now;if(!spoke&&talk>200){spoke=now;$('#clL',el).textContent='…'}}else if(!spoke)talk=Math.max(0,talk-dt);
+      if(spoke&&(now-loud>1300||now-spoke>45000))finish(true);   // he stopped talking (or 45 s)
+      else if(!spoke&&now-t0>25000)finish(false);                 // nothing said: start a fresh recording
+    },50);
+  }
+  async function answer(blob){
+    C.busy='think';st('Thinking…');orb&&orb.state('think');let r=null;
+    try{r=await ai('talk',{msgs:C.msgs.slice(-16),audio:await toB64(blob),mime:blob.type})}catch(e){toast(e.message)}
+    if(!C.on)return;const heard=String((r&&r.heard)||'').trim();
+    if(!heard||!r.reply){C.busy=false;listen();return}   // noise or silence: just keep listening
+    C.msgs.push({r:'u',t:heard});C.msgs.push({r:'a',t:String(r.reply),note:r.note||null});draw();C.busy=false;await say(String(r.reply));if(C.on)listen();
   }
   (async()=>{const g=GREET[Math.floor(Math.random()*GREET.length)];C.msgs.push({r:'a',t:g});draw();await say(g);listen()})();
 }

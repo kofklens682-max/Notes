@@ -17,8 +17,10 @@ function widgets(){
   const cc=courseCount(),pc=cc.total?cc.done/cc.total:0,bs=bandSeries(),last=bs[bs.length-1],ex=examNext(),exD=ex?daysBetween(today(),ex.date):null,wl=wordsLearned();
   const w1=`<div class="wg" data-a="tab" data-t="plan"><div class="wg-h">${tile('target','c-ind')}<span>Course</span></div>
     <div class="wg-ring">${ringSvg(pc,'#4338FF',66,9)}<b>${Math.round(pc*100)}<small>%</small></b></div><small class="wg-s">${cc.done} of ${cc.total} steps</small></div>`;
-  const w2=`<div class="wg" data-a="tab" data-t="progress"><div class="wg-h">${tile('progress','c-pnk')}<span>Band</span>${last?`<em>${last.b.toFixed(1)}</em>`:''}</div>
-    ${bs.length?bandLine(140,54):`<div class="wg-big"><b style="color:#C7C7CC">${goalBand().toFixed(1)}</b><small>goal</small></div>`}<small class="wg-s">${bs.length?'goal '+goalBand().toFixed(1)+' · '+bs.length+' check'+(bs.length>1?'s':''):'after your first essay or mock'}</small></div>`;
+  /* 9 Dec, his words: the Band widget becomes how many essays (Task 2) and reports (Task 1) he has written and checked */
+  const wr=S.essays.filter(e=>e.res||e.band!=null),n2=wr.filter(e=>String(e.task||'2')!=='1').length,n1=wr.length-n2;
+  const w2=`<div class="wg" data-a="open" data-p="checks"><div class="wg-h">${tile('pen','c-pnk')}<span>Writing</span></div>
+    <div class="wg-big"><b data-grow="${wr.length}">${wr.length}</b><small>written</small></div><small class="wg-s">${n2} essay${n2===1?'':'s'} · ${n1} report${n1===1?'':'s'}</small></div>`;
   const w3=ex?`<div class="wg" data-a="exams"><div class="wg-h">${tile('flag','c-red')}<span>Exam</span></div>
     <div class="wg-big"><b data-grow="${exD}">${exD}</b><small>${exD===1?'day':'days'}</small></div><small class="wg-s">${esc(ex.name)} · ${esc(fmtShort(ex.date))}</small></div>`
     :`<div class="wg" data-a="addExam"><div class="wg-h">${tile('flag','c-red')}<span>Exam</span></div><div class="wg-big t3">—</div><small class="wg-s">No exam · tap to add</small></div>`;
