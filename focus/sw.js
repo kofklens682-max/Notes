@@ -2,11 +2,11 @@
 // the whole new version, and the "New version" toast or Settings > Update the app switches to it.
 // Only "focus-" caches are ours (this site also hosts Notes and Budget). PDFs, Word files and pictures are saved the first
 // time they are opened, so they open offline after that. The Gemini voice lines have their own cache (focus-voice-v1, kept).
-const VERSION = 'focus-v2.0';
-const SHELL = ['./', './index.html', './css/app.css', './css/clock.css', './css/screens.css', './css/apple.css',
-  './js/grammar.js', './js/content.js', './js/core.js', './js/engine.js', './js/sound.js', './js/tools.js', './js/clock.js', './js/wiki.js',
+const VERSION = 'focus-v2.1';
+const SHELL = ['./', './index.html', './css/app.css', './css/clock.css', './css/screens.css', './css/apple.css', './css/v21.css',
+  './js/grammar.js', './js/content.js', './js/basics.js', './js/core.js', './js/engine.js', './js/ui21.js', './js/sound.js', './js/tools.js', './js/clock.js', './js/wiki.js',
   './js/orb.js', './js/islands.js', './js/synonyms.js', './js/grammar-extra.js', './js/today.js', './js/plan.js', './js/plan-page.js',
-  './js/learn.js', './js/progress.js', './js/coach.js', './js/settings.js', './js/main.js', './js/glass.js', './js/pwa.js',
+  './js/learn.js', './js/progress.js', './js/coach.js', './js/settings.js', './js/main.js', './js/glass.js', './js/pwa.js', './icons/steps/list.json', ...['read','colS','phr','gram','lis','write','speak','practice','essay','askme'].map(n => './icons/steps/' + n + '.png'),
   './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/badge-96.png', './icons/apple-touch-icon.png'];
 const LOCAL = /^(localhost|127\.0\.0\.1)$/.test(self.location.hostname);
 const fresh = (u) => new Request(u + (u.includes('?') ? '&' : '?') + 'v=' + VERSION, { cache: 'reload' });

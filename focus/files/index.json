@@ -15,11 +15,20 @@
   "topic": "food",
   "gram": null,
   "file": "files/food/food-2-collocations.pdf",
+  "pages": 6
+ },
+ {
+  "id": "food-3-basic",
+  "title": "Week 1 · Wednesday — Everyday phrasal verbs and expressions",
+  "kind": "phr",
+  "topic": "food",
+  "gram": null,
+  "file": "files/food/food-3-basic.pdf",
   "pages": 4
  },
  {
   "id": "food-3-phrasal",
-  "title": "Food & diet · Wednesday — Phrasal verbs and expressions",
+  "title": "Food & diet · Wednesday — Topic phrasal verbs and expressions",
   "kind": "phr",
   "topic": "food",
   "gram": null,
@@ -33,7 +42,7 @@
   "topic": "food",
   "gram": null,
   "file": "files/food/food-week.pdf",
-  "pages": 12
+  "pages": 18
  },
  {
   "id": "gram-inversion",

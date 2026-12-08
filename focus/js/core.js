@@ -37,7 +37,7 @@ const IP={
  share:'<path d="M12 3.5v11"/><path d="M8 7l4-4 4 4"/><path d="M6.5 10.5H6a1.5 1.5 0 0 0-1.5 1.5v7A1.5 1.5 0 0 0 6 20.5h12a1.5 1.5 0 0 0 1.5-1.5v-7a1.5 1.5 0 0 0-1.5-1.5h-.5"/>',
  clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
  gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H9a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/>',
- back:'<path d="M15 4l-8 8 8 8"/>', chev:'<path d="M9 5l7 7-7 7"/>', close:'<path d="M6 6l12 12M18 6L6 18"/>', check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+ back:'<path d="M15 4l-8 8 8 8"/>', chev:'<path d="M9 5l7 7-7 7"/>',down:'<path d="M6 9l6 6 6-6"/>', close:'<path d="M6 6l12 12M18 6L6 18"/>', check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
  play:'<path d="M7 4.5v15l12.5-7.5z" fill="currentColor" stroke="none"/>', pause:'<path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor" stroke="none"/>',
  read:'<path d="M3 5.5c3-1 6-1 9 1 3-2 6-2 9-1V19c-3-1-6-1-9 1-3-2-6-2-9-1z"/><path d="M12 6.5V20"/>',
  words:'<path d="M4 7V5h16v2M9 20h6M12 5v15"/>', link:'<path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/>',
@@ -100,10 +100,15 @@ const PAGES={},ACT={},TABS=[['today','Today','today'],['learn','Learn','learn'],
 let tab='today',stack=[]; // stack of {page,arg,el}
 function viewHtml(r){return typeof r==='string'?{html:r}:r}
 function render(page,arg){const r=viewHtml(PAGES[page](arg));const el=document.createElement('div');el.className='view page';el.innerHTML=r.html;el._after=r.after;return el}
+/* 5th review: switching tabs slides the pages sideways like Teacher (the new tab comes from its side of the bar) */
 function mountTab(t,anim){
-  tab=t;const app=$('#app');$$('.view',app).forEach(v=>v.remove());stack=[];
+  const oi=TABS.findIndex(x=>x[0]===tab),ni=TABS.findIndex(x=>x[0]===t),dir=ni>=oi?1:-1;
+  tab=t;const app=$('#app'),olds=$$('.view',app);stack=[];
   const el=render(t);el.dataset.page=t;app.insertBefore(el,$('#tabs'));if(el._after)el._after(el);
-  if(anim){el.classList.add('fade');requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.remove('fade')))}
+  if(anim&&olds.length){el.style.setProperty('--dx',dir*100+'%');el.classList.add('tin');
+    olds.forEach(v=>{v.style.setProperty('--dx',-dir*100+'%');v.classList.add('tout');setTimeout(()=>v.remove(),460)});
+    requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.remove('tin')))}
+  else olds.forEach(v=>v.remove());
   stack.push({page:t,el});setTabUI();grow(el);
 }
 function refresh(keepScroll=true){
@@ -125,7 +130,9 @@ function back(){history.back()}
 /* Android back: close the top layer (sheet, full screen, page) */
 const layers=[];
 let skipPop=0;
-addEventListener('popstate',()=>{if(skipPop){skipPop--;return}const l=layers.pop();if(l){l();return}if(!pop()&&tab!=='today')switchTab('today')});
+let jumpRoot=null; // goRoot(): back to a tab's first page in one move
+function collapse(t){if(t!==tab||stack.length<2)return mountTab(t,true);const top=stack[stack.length-1];stack.slice(1,-1).forEach(x=>x.el.remove());stack=[stack[0],top];pop()}
+addEventListener('popstate',()=>{if(skipPop){skipPop--;return}if(jumpRoot){const t=jumpRoot;jumpRoot=null;collapse(t);return}const l=layers.pop();if(l){l();return}if(!pop()&&tab!=='today')switchTab('today')});
 function addLayer(close){layers.push(close);history.pushState({f:1},'')}
 function dropLayer(close){const i=layers.indexOf(close);if(i>=0){layers.splice(i,1);skipPop++;history.back()}}
 
@@ -134,12 +141,37 @@ function setTabUI(){
   const on=$('button.on',bar),k=$('.tk',bar);if(on&&k){k.style.width=on.offsetWidth+'px';k.style.transform=`translate3d(${on.offsetLeft}px,0,0)`}
 }
 function switchTab(t){if(t===tab&&stack.length===1){stack[0].el.scrollTo({top:0,behavior:'smooth'});return}buzz(6);mountTab(t,true)}
+/* the tab bar like Teacher's: press and slide along it, the glass lens follows the finger, the tab under it lights up,
+   letting go opens that tab. 5th review: on his Android phone the pointer version did not slide, so fingers use TOUCH
+   events (touchmove not passive = the page can never take the swipe); the mouse keeps pointer events. */
+let tabSlid=0;
+function bindTabSlide(){
+  const bar=$('#tabs'),k=$('.tk',bar);let st=null;
+  const begin=(x,id)=>{st={x0:x,on:false,id,over:-1}};
+  const move=x=>{if(!st)return false;
+    if(!st.on){if(Math.abs(x-st.x0)<6)return false;st.on=true;bar.classList.add('sliding')}
+    const bs=$$('button',bar),r=bar.getBoundingClientRect(),w=bs[0].offsetWidth,x0=bs[0].offsetLeft,x1=bs[bs.length-1].offsetLeft,xx=Math.min(x1,Math.max(x0,x-r.left-w/2));
+    k.style.width=w+'px';k.style.transform=`translate3d(${xx}px,0,0)`;
+    const over=bs.reduce((bi,b,i)=>Math.abs(b.offsetLeft-xx)<Math.abs(bs[bi].offsetLeft-xx)?i:bi,0);
+    if(over!==st.over){if(st.over>=0)buzz(4);st.over=over;bs.forEach((b,i)=>b.classList.toggle('on',i===over))}return true};
+  const end=()=>{const s=st;st=null;bar.classList.remove('sliding');if(!s||!s.on)return;tabSlid=Date.now();
+    const b=$$('button',bar)[s.over];if(b&&(b.dataset.t!==tab||stack.length>1))switchTab(b.dataset.t);else setTabUI()};
+  bar.addEventListener('touchstart',e=>{if(e.touches.length!==1){st=null;return}begin(e.touches[0].clientX,'touch')},{passive:true});
+  bar.addEventListener('touchmove',e=>{if(!st||st.id!=='touch')return;if(move(e.touches[0].clientX)&&e.cancelable)e.preventDefault()},{passive:false});
+  bar.addEventListener('touchend',()=>{if(st&&st.id==='touch')end()});
+  bar.addEventListener('touchcancel',()=>{if(st&&st.id==='touch'){st.on=false;end();setTabUI()}});
+  bar.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'||e.button>0)return;begin(e.clientX,e.pointerId)});
+  bar.addEventListener('pointermove',e=>{if(e.pointerType==='touch'||!st||e.pointerId!==st.id)return;if(move(e.clientX)){try{bar.setPointerCapture(e.pointerId)}catch(_){}}});
+  const up=e=>{if(e.pointerType==='touch'||!st||e.pointerId!==st.id)return;end()};
+  bar.addEventListener('pointerup',up);bar.addEventListener('pointercancel',up);
+}
 function buildChrome(){
   const app=$('#app');
   app.insertAdjacentHTML('afterbegin','<div id="bg"><i></i><i></i><i></i></div>');
   app.insertAdjacentHTML('beforeend',`<nav id="tabs"><span class="tk"></span>${TABS.map(([t,n,i])=>`<button data-t="${t}">${ico(i)}<span>${n}</span></button>`).join('')}</nav>
     <button id="fab" aria-label="Add">${ico('plus')}</button><div id="scrim"></div><div id="toast"></div>`);
-  $('#tabs').addEventListener('click',e=>{const b=e.target.closest('button[data-t]');if(b)switchTab(b.dataset.t)});
+  $('#tabs').addEventListener('click',e=>{if(Date.now()-(tabSlid||0)<400)return;const b=e.target.closest('button[data-t]');if(b)switchTab(b.dataset.t)});
+  bindTabSlide();
   $('#fab').addEventListener('click',()=>ACT.addMenu&&ACT.addMenu());
   addEventListener('resize',setTabUI);paintBg();setInterval(paintBg,10*60e3);
 }
@@ -260,7 +292,7 @@ function grow(root){
 
 /* ---------- reward: confetti + buzz ---------- */
 function reward(title,sub){
-  const app=$('#app'),c=document.createElement('div');c.className='conf';const cols=['#5856D6','#34C759','#FF9500','#FF2D55','#FFCC00','#30B0C7'];
+  const app=$('#app'),c=document.createElement('div');c.className='conf';const cols=['#4338FF','#34C759','#FF9500','#FF2D55','#FFCC00','#30B0C7'];
   for(let i=0;i<60;i++){const e=document.createElement('i');e.style.left=Math.random()*100+'%';e.style.background=cols[i%6];e.style.animationDelay=Math.random()*.5+'s';e.style.setProperty('--dx',(Math.random()*120-60)+'px');c.appendChild(e)}
   app.appendChild(c);setTimeout(()=>c.remove(),3400);buzz([20,40,20]);if(title)toast(title+(sub?' · '+sub:''));
 }

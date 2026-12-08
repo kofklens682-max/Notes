@@ -1,10 +1,11 @@
 /* Focus 2 — Settings (8 Dec, his ask: "customize my profile and every flexibility the Teacher app has").
    A full page like Teacher's: Profile on top, then Look, Tabs & Home, Study, Coach, Data. Everything saves at once. */
 'use strict';
-const ACCENTS=[['#5856D6','Indigo'],['#007AFF','Blue'],['#34C759','Green'],['#FF9500','Orange'],['#FF2D55','Pink'],['#AF52DE','Purple'],['#1C1C1E','Graphite']];
+const ACCENTS=[['#4338FF','Indigo'],['#007AFF','Blue'],['#34C759','Green'],['#FF9500','Orange'],['#FF2D55','Pink'],['#AF52DE','Purple'],['#1C1C1E','Graphite']];
 function prof(){return S.profile||(S.profile={name:'',photo:'',band:'8.0',now:'',date:'',uni:'WIUT',city:'Tashkent'})}
-function sset(){const s=S.settings;s.look=s.look||{acc:'#5856D6',text:'normal',haptics:true,sounds:true};s.home=s.home||{cards:3,ideas:true,doneList:true,greet:true};s.startTab=s.startTab||'today';s.tabOrder=s.tabOrder||TABS.map(t=>t[0]);s.voice=s.voice||'Iapetus';return s}
-function applyLook(){const L=sset().look,r=document.documentElement.style;
+function sset(){const s=S.settings;s.look=s.look||{acc:'#4338FF',text:'normal',haptics:true,sounds:true};s.home=s.home||{cards:3,ideas:true,doneList:true,greet:true};s.startTab=s.startTab||'today';s.tabOrder=s.tabOrder||TABS.map(t=>t[0]);s.voice=s.voice||'Iapetus';return s}
+function applyLook(){const L=sset().look;if(L.acc==='#58'+'56D6')L.acc='#4338FF'; // the old indigo becomes Electric
+  const r=document.documentElement.style;
   r.setProperty('--acc',L.acc);r.setProperty('--acc2',`color-mix(in srgb,${L.acc} 70%,#fff)`);r.setProperty('--tint',`color-mix(in srgb,${L.acc} 12%,transparent)`);
   document.documentElement.classList.toggle('bigtext',L.text==='large')}
 function orderTabs(){const o=sset().tabOrder,all=TABS.slice();TABS.length=0;o.forEach(k=>{const t=all.find(x=>x[0]===k);if(t)TABS.push(t)});all.forEach(t=>{if(!TABS.includes(t))TABS.push(t)})}
@@ -29,20 +30,14 @@ PAGES.settings=()=>{
       ${row('stHap','bell','c-org','Vibration','Small taps when you press',sw('swHap',L.haptics!==false))}
       ${row('stSnd','sound','c-red','App sounds','Clock and wheel sounds',sw('swSnd',L.sounds!==false))}</div>
 
-    <div class="hdr">Tabs & Home</div>
+    <div class="hdr">Tabs</div>
     <div class="g list">
       ${row('stStart','today','c-ind','Opens on',(TABS.find(t=>t[0]===s.startTab)||TABS[0])[1])}
-      ${row('stOrder','plan','c-blu','Tab order',s.tabOrder.map(k=>(TABS.find(t=>t[0]===k)||[0,k])[1]).join(' · '))}
-      ${row('stCards','spark','c-pnk','Ideas on Today',H.cards+' big card'+(H.cards>1?'s':''))}
-      ${row('stIdeas','laps','c-mnt','“More ideas” row','',sw('swIdeas',H.ideas))}
-      ${row('stDone','check','c-grn','“Done today” list','',sw('swDone',H.doneList))}</div>
+      ${row('stOrder','plan','c-blu','Tab order',s.tabOrder.map(k=>(TABS.find(t=>t[0]===k)||[0,k])[1]).join(' · '))}</div>
 
     <div class="hdr">Study</div>
     <div class="g list">
-      ${row('stR','gear','c-gry','Your routine',`Study ${s.study.from} · Work ${s.work.from} · WIUT ${s.uni.from}`)}
-      ${row('stT','learn','c-ind','Topics','Order, remove, add back')}
-      ${row('stL','learn','c-tea','Learn view',s.learnView==='road'?'Road map':'Stack of cards')}
-      ${row('stE','moon','c-pur','Evening wrap-up',s.wrap)}</div>
+      ${row('stEx','flag','c-red','Exams',S.exams.filter(e=>e.date>=today()).map(e=>e.name+' · '+fmtShort(e.date)).join(', ')||'None coming')}</div>
 
     <div class="hdr">Coach</div>
     <div class="g list">
@@ -68,14 +63,9 @@ PAGES.settings=()=>{
     $('#stText',el).onclick=()=>{const L=sset().look;L.text=L.text==='large'?'normal':'large';re()};
     $('#stHap',el).onclick=()=>{const L=sset().look;L.haptics=L.haptics===false;re()};
     $('#stSnd',el).onclick=()=>{const L=sset().look;L.sounds=L.sounds===false;re()};
-    $('#stIdeas',el).onclick=()=>{const H=sset().home;H.ideas=!H.ideas;re()};
-    $('#stDone',el).onclick=()=>{const H=sset().home;H.doneList=!H.doneList;re()};
-    $('#stCards',el).onclick=()=>pickSheet('Ideas on Today',[[1,'1 card','Just the best idea'],[2,'2 cards',''],[3,'3 cards','Swipe through them']],sset().home.cards,v=>{sset().home.cards=+v;re()});
     $('#stStart',el).onclick=()=>pickSheet('Opens on',TABS.map(t=>[t[0],t[1],'']),sset().startTab,v=>{sset().startTab=v;re()});
     $('#stOrder',el).onclick=orderSheet;
-    $('#stR',el).onclick=()=>routineSheet();$('#stT',el).onclick=()=>push('topics');
-    $('#stL',el).onclick=()=>{const s=sset();s.learnView=s.learnView==='road'?'stack':'road';re()};
-    $('#stE',el).onclick=()=>timeSheet('Wrap-up',sset().wrap,v=>{sset().wrap=v;re()});
+    $('#stEx',el).onclick=()=>examsSheet();
     $('#stV',el).onclick=()=>pickSheet('Coach voice',[['Iapetus','Iapetus · Gemini','Natural, calm. Free voices per day are limited.'],['phone','Phone voice','Always works, also offline']],sset().voice,v=>{sset().voice=v;re()});
     $('#stM',el).onclick=()=>push('memory');
     $('#stX',el).onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,1)],{type:'application/json'}));a.download='focus-backup-'+today()+'.json';a.click();toast('Saved')};

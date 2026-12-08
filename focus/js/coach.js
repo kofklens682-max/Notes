@@ -5,7 +5,7 @@
    tap Done or after a few seconds of silence. Part 2 = 1 minute to prepare with a countdown, then 2 minutes. Each answer is
    checked in the background (/focus/speak) while the next question comes, like a real test. Practice = you read the questions.
    Result: band + 4 criteria, every answer with what you said, a Band 8 version, fixes, and upgrades to approve.
-   Chat = iMessage: bubbles, typing dots, tap the speaker to hear a reply, save a phrase into your words. */
+   Ask me (5th review) = a voice call about anything; Essay check = its own page (text, photo, Task 1 picture). */
 'use strict';
 let ORB=null;
 const VOICE='Iapetus',VSTYLE='Speak as a calm, friendly British IELTS speaking examiner, at a natural pace';
@@ -61,31 +61,32 @@ async function speak(text,orb){
   orb&&orb.state('idle');
 }
 
-/* ---------- the page ---------- */
+/* ---------- the page (5th review): the speaking mock card on top, 3 equal tiles (Practice · Essay check · Ask me),
+   your last checks. Ask me = a voice call about anything; Essay check = its own page. ---------- */
 PAGES.coach=()=>{
-  const T=today(),tp=paused(T)?topicOfWeek(0):topicFor(T),last=S.ai.chat.filter(m=>m.r==='a').pop();
-  const notes=S.ai.mem.filter(m=>!m.beat).slice(-3).reverse(),ph=S.ai.phrases.filter(p=>!p.ok),tk=S.talks.slice(-1)[0];
-  const greet=`This week is ${tp.name}. Ready for a speaking mock?`;
-  return {html:`<div class="top"><div><div class="ds">${esc(tp.name)} · ${S.settings.voice==='phone'?'phone voice':'voice '+VOICE}</div><h1>Coach</h1></div><div class="acts"><button class="rb" data-a="open" data-p="chat" aria-label="Chat">${ico('chat')}</button></div></div>
-    <div class="co-stage"><canvas id="orb"></canvas><div class="co-say" id="coSay">${esc(last&&Date.now()-last.at<36e5?last.t:greet)}</div>${VST.via==='phone'&&VST.why!=='set'?`<div class="co-vnote">${ico('sound')}${esc(voiceWhy())}</div>`:''}</div>
-    <button class="co-main" data-a="mock" data-m="exam">${ico('mic')}<span><b>Speaking mock</b><small>I ask, you answer by voice · like the real test</small></span></button>
-    <div class="co-what">What I do for you</div>
-    <div class="co-two co3"><button class="g" data-a="mock" data-m="practice">${tile('read','c-ind')}<b>Practice</b><small>Speaking questions at your pace, a band after</small></button>
-      <button class="g" data-a="essayCk">${tile('pen','c-org')}<b>Essay check</b><small>Write a Task 1 or 2, get a band + fixes</small></button>
-      <button class="g" data-a="open" data-p="chat">${tile('chat','c-blu')}<b>Ask me</b><small>Grammar, a word, an idea, what to do</small></button></div>
-
-    ${tk?`<div class="hdr">Last mock</div><div class="g pad co-last"><div><b>${tk.band}</b><small>band</small></div><span>${esc(fmtShort(tk.date))} · ${tk.n} answers · ${tk.mode==='exam'?'Exam mode':'Practice'}</span></div>`:''}
-    ${ph.length?`<div class="hdr">Upgrades to approve<span class="t2" style="text-transform:none;font-weight:500">${ph.length}</span></div><div class="g list">${ph.slice(-5).reverse().map(p=>`<div class="row static"><div class="rc"><div class="tx"><b>${esc(p.to)}</b><small>instead of “${esc(p.from)}”${p.why?' · '+esc(p.why):''}</small></div><button class="pill" data-a="phOk" data-t="${esc(p.to)}">Keep</button><button class="mini-b red" data-a="phNo" data-t="${esc(p.to)}">−</button></div></div>`).join('')}</div>`:''}
-    <div class="hdr">What I noticed about you<button data-a="open" data-p="memory">All</button></div>
-    ${notes.length?notes.map(m=>`<div class="g pad co-note"><span class="ic ${{mistake:'c-red',strength:'c-grn',habit:'c-org',goal:'c-ind'}[m.k]||'c-gry'}">${ico({mistake:'target',strength:'star',habit:'laps',goal:'flag'}[m.k]||'spark')}</span><div><b>${esc(m.t)}</b><small>${{mistake:'Keeps coming back',strength:'You do this well',habit:'How you speak',goal:'Your goal'}[m.k]||'Noted'}${(m.n||1)>1?' · '+m.n+' times':''}</small></div></div>`).join(''):`<div class="g pad t2" style="font-size:15px;line-height:1.45">After your first mock or essay I note words you avoid, mistakes that repeat, topics you know well or badly, and how you speak.</div>`}
-    <div class="hdr">Tonight · ${S.settings.wrap}</div><div class="g pad wrap">${wrapText()}</div>`,
-    after:el=>{try{ORB&&ORB.destroy()}catch(e){}ORB=typeof Orb!=='undefined'?Orb.mount($('#orb',el),{size:230}):null;setTimeout(premake,2500)}};
+  const tp=curTopic(),notes=S.ai.mem.filter(m=>!m.beat).slice(-3).reverse(),ph=S.ai.phrases.filter(p=>!p.ok);
+  return {html:`${topBar('Coach',(S.settings.voice==='phone'?'Phone voice':'Voice '+VOICE)+' · '+tp.name)}
+    <div class="comk" data-a="mock" data-m="exam"><canvas id="orb"></canvas>
+      <div class="comk-k">${ico('mic')} Speaking mock</div><h2>${esc(tp.name)}</h2><div class="comk-s">Part 1 · 2 · 3 like the real test. The examiner speaks, you answer, you get a band.</div>
+      <button class="comk-go" data-a="mock" data-m="exam">${ico('play')} Start</button></div>
+    ${VST.via==='phone'&&VST.why!=='set'?`<div class="co-vnote">${ico('sound')}${esc(voiceWhy())}</div>`:''}
+    <div class="co3e">
+      <button class="wg co-t" data-a="mock" data-m="practice">${pic('practice')}<b>Practice</b><small>Mock test questions at your pace</small></button>
+      <button class="wg co-t" data-a="open" data-p="essay">${pic('essay')}<b>Essay check</b><small>Paste, photo or Task 1 · band + fixes</small></button>
+      <button class="wg co-t" data-a="call">${pic('askme')}<b>Ask me</b><small>Talk about anything, by voice</small></button></div>
+    ${checksHtml(4)}
+    ${ph.length?`<div class="hdr">Upgrades to keep<span class="hs">${ph.length}</span></div><div class="g list">${ph.slice(-5).reverse().map(p=>`<div class="row static"><div class="rc"><div class="tx"><b>${esc(p.to)}</b><small>instead of “${esc(p.from)}”${p.why?' · '+esc(p.why):''}</small></div><button class="gpill sm" data-a="phOk" data-t="${esc(p.to)}">Keep</button><button class="mini-b red" data-a="phNo" data-t="${esc(p.to)}" aria-label="Remove">${ico('close')}</button></div></div>`).join('')}</div>`:''}
+    <div class="hdr">What I noticed about you${notes.length?`<button data-a="open" data-p="memory">All</button>`:''}</div>
+    ${notes.length?`<div class="g list">${notes.map(m=>`<div class="row static"><span class="ic ${{mistake:'c-red',strength:'c-grn',habit:'c-org',goal:'c-ind'}[m.k]||'c-gry'}">${ico({mistake:'target',strength:'star',habit:'laps',goal:'flag'}[m.k]||'spark')}</span><div class="rc"><div class="tx">${esc(m.t)}<small>${{mistake:'Keeps coming back',strength:'You do this well',habit:'How you speak',goal:'Your goal'}[m.k]||'Noted'}${(m.n||1)>1?' · '+m.n+' times':''}</small></div></div></div>`).join('')}</div>`:`<div class="g pad t2 pnote">After your first mock, essay or talk I note words you avoid, mistakes that repeat and how you speak.</div>`}`,
+    after:el=>{try{ORB&&ORB.destroy()}catch(e){}ORB=typeof Orb!=='undefined'?Orb.mount($('#orb',el),{size:92}):null;setTimeout(premake,2500)}};
 };
-function wrapText(){
-  const T=today(),m=focusMins(T),tp=topicFor(T),st=paused(T)?null:stopOf(T),dn=st&&stopDone(tp.id,st.k);
-  return `<b style="font-size:17px">${m?m+' minutes of focus today':'No focus logged yet today'}</b><div class="t2" style="margin-top:4px;font-size:14.5px;line-height:1.45">${st?(dn?'Today’s day is done: '+esc(st.name)+'.':'Today: '+esc(st.name)+'. Still open, no pressure.'):'Exam season: revision first.'} This week: ${weekMins(0)} min.</div>`;
-}
-ACT.essayCk=()=>{switchTab('learn');setTimeout(()=>push('day','write'),250)};
+/* "Your last checks": mocks, checked essays and talks, newest first */
+function allChecks(){return [...S.talks.filter(t=>t.band!=null).map(t=>({date:t.date,band:t.band,ic:'mic',c:'c-red',t:t.mode==='exam'?'Speaking mock':'Speaking practice',s:t.n+' answers'})),
+  ...S.essays.filter(e=>e.band!=null).map(e=>({date:e.date,band:e.band,ic:'pen',c:'c-org',t:'Writing Task '+(e.task||2),s:(e.q||'').slice(0,60),p:'essay',id:e.key})),
+  ...(S.ai.calls||[]).map((c,i)=>({date:c.date,ic:'chat',c:'c-blu',t:'Talk with the coach',s:Math.max(1,Math.round(c.secs/60))+' min · '+c.msgs.filter(m=>m.r==='u').length+' turns',p:'talk',id:String(i)}))].sort((a,b)=>a.date<b.date?1:-1)}
+function checksHtml(n,bare){const L=allChecks();const row=x=>`<div class="row ${x.p?'':'static'}" ${x.p?`data-a="open" data-p="${x.p}" data-id="${esc(x.id)}"`:''}>${tile(x.ic,x.c)}<div class="rc"><div class="tx">${esc(x.t)}<small>${esc(fmtShort(x.date))}${x.s?' · '+esc(x.s):''}</small></div>${x.band!=null?`<span class="band-b">${(+x.band).toFixed(1)}</span>`:''}${x.p?chev:''}</div></div>`;
+  return (bare?'':`<div class="hdr">Your last checks${L.length>n?`<button data-a="open" data-p="checks">Show all ${L.length}</button>`:''}</div>`)+(L.length?`<div class="g list">${L.slice(0,n).map(row).join('')}</div>`:`<div class="g pad t2 pnote">Your mocks, essay checks and talks show up here.</div>`)}
+PAGES.checks=()=>`<div class="nav"><button class="back" data-a="back">${ico('back')}Coach</button></div><div class="lt">Your checks</div><div class="sp"></div>${checksHtml(999,1)}`;
 ACT.phOk=b=>{const p=S.ai.phrases.find(x=>x.to===b.dataset.t);if(p){p.ok=true;save();buzz(8);refresh()}};
 ACT.phNo=b=>{S.ai.phrases=S.ai.phrases.filter(x=>x.to!==b.dataset.t);save();refresh()};
 ACT.forget=b=>{S.ai.mem=S.ai.mem.filter(m=>m.t!==b.dataset.t);save();refresh()};
@@ -94,39 +95,122 @@ ACT.forget=b=>{S.ai.mem=S.ai.mem.filter(m=>m.t!==b.dataset.t);save();refresh()};
 PAGES.memory=()=>{
   const G=[['mistake','Mistakes that come back','target','c-red'],['habit','How you speak','laps','c-org'],['strength','What you do well','star','c-grn'],['goal','Your goals','flag','c-ind']];
   return `<div class="nav"><button class="back" data-a="back">${ico('back')}Coach</button></div><div class="lt">What I noticed</div><div class="lsub">Used in every check. Delete anything that is wrong.</div>
-    ${G.map(([k,n,i,c])=>{const L=S.ai.mem.filter(m=>m.k===k&&!m.beat);return L.length?`<div class="hdr">${n}</div><div class="g list">${L.map(m=>`<div class="row static">${tile(i,c)}<div class="rc"><div class="tx">${esc(m.t)}<small>${m.n||1}× · since ${esc(fmtShort(m.at||today()))}</small></div><button class="mini-b red" data-a="forget" data-t="${esc(m.t)}">−</button></div></div>`).join('')}</div>`:''}).join('')||'<div class="g empty" style="margin-top:14px"><b>Nothing yet</b>It fills after your first mock or essay check.</div>'}`;
+    ${G.map(([k,n,i,c])=>{const L=S.ai.mem.filter(m=>m.k===k&&!m.beat);return L.length?`<div class="hdr">${n}</div><div class="g list">${L.map(m=>`<div class="row static">${tile(i,c)}<div class="rc"><div class="tx">${esc(m.t)}<small>${m.n||1}× · since ${esc(fmtShort(m.at||today()))}</small></div><button class="mini-b red" data-a="forget" data-t="${esc(m.t)}" aria-label="Delete">${ico('close')}</button></div></div>`).join('')}</div>`:''}).join('')||'<div class="g empty" style="margin-top:14px"><b>Nothing yet</b>It fills after your first mock or essay check.</div>'}`;
 };
 
-/* ---------- chat (iMessage) ---------- */
-let typing=false;
-PAGES.chat=()=>({html:`<div class="nav"><button class="back" data-a="back">${ico('back')}Coach</button><b>Coach</b><button class="nr" data-a="chatClear">Clear</button></div>
-  <div class="msgs" id="msgs">${S.ai.chat.length?'':`<div class="m-hint">Ask about grammar, a word, an essay idea, or what to do now. I know this week’s topic, words and grammar.</div>`}
-    ${S.ai.chat.map((m,i)=>`<div class="bub ${m.r}">${esc(m.t)}${m.r==='a'?`<div class="b-act"><button data-a="chatSay" data-i="${i}">${ico('sound')}</button><button data-a="chatSave" data-i="${i}">${ico('star')} Save</button></div>`:''}</div>`).join('')}
-    ${typing?'<div class="bub a typing"><i></i><i></i><i></i></div>':''}</div>
-  <div class="m-bar"><input id="cq" placeholder="Message" enterkeyhint="send" autocomplete="off"><button id="cGo" aria-label="Send">${ico('chev')}</button></div>`,
-  after:el=>{const m=$('#msgs',el);el.scrollTop=el.scrollHeight;const go=()=>{const i=$('#cq',el),t=i.value.trim();if(!t||typing)return;i.value='';chatSend(t)};$('#cGo',el).onclick=go;$('#cq',el).onkeydown=e=>{if(e.key==='Enter')go()}}});
-async function chatSend(t){
-  S.ai.chat.push({r:'u',t,at:Date.now()});typing=true;save();refresh();scrollChat();
-  try{const r=await ai('coach',{msgs:S.ai.chat.slice(-12)});S.ai.chat.push({r:'a',t:r.reply||'…',at:Date.now()});
-    if(r.suggest&&r.suggest.title)S.tasks.push({id:uid(),date:r.suggest.day==='tomorrow'?addDays(today(),1):today(),from:'',mins:+r.suggest.min||20,title:r.suggest.title,done:false,from_ai:1})}
-  catch(e){S.ai.chat.push({r:'a',t:e.message,at:Date.now()})}
-  typing=false;save();refresh();scrollChat();
+/* ---------- ESSAY CHECK (its own page): paste the text (word counter), or a photo of the handwriting; Task 1 / Task 2,
+   the question, the Task 1 chart picture. Opened from Coach (empty) or from a Writing task (filled in). ---------- */
+let ESS=null; // the draft on screen
+function essayDraft(arg){
+  if(!arg){let e=S.essays.find(x=>x.key==='free'&&!x.band);if(!e){e={key:'free',date:today(),task:'2',q:'',text:''};S.essays.push(e)}return e}
+  const [t,i,tid]=String(arg).split('|'),C=CONTENT[tid]||{},q=(C[t==='1'?'wt1':'wt2']||[])[+i]||{},key=tid+':w'+t+':'+i;
+  let e=S.essays.find(x=>x.key===key);if(!e){e={key,date:today(),task:t,q:q.q||'',text:'',topic:tid,chart:t==='1'?`files/${tid}/t1-${+i+1}.jpg`:''};S.essays.push(e)}return e;
 }
-function scrollChat(){const v=stack[stack.length-1];if(v&&v.page==='chat')requestAnimationFrame(()=>v.el.scrollTop=v.el.scrollHeight)}
-ACT.chatSay=b=>speak(S.ai.chat[+b.dataset.i].t);
-ACT.chatSave=b=>{const t=S.ai.chat[+b.dataset.i].t;formSheet('Save to your words',[{k:'to',label:'Phrase',type:'text',value:t.length<60?t:'',ph:'the phrase to keep'}],v=>{if(!v.to)return 'Write the phrase';S.ai.phrases.push({from:'chat',to:v.to,ok:true,at:today()})})};
-ACT.chatClear=()=>{S.ai.chat=[];save();refresh()};
+PAGES.essay=arg=>{
+  const e=ESS=S.essays.find(x=>x.key===arg)||essayDraft(arg),t1=e.task==='1',aim=t1?150:250;
+  return {html:`<div class="nav"><button class="back" data-a="back">${ico('back')}Back</button><button class="nr" data-a="essayTimer" data-t="${e.task}">${ico('clock')}${t1?'20':'40'} min</button></div>
+    <div class="lt">Essay check</div><div class="lsub">Type it, paste it, or take a photo of your copybook.</div><div class="sp"></div>
+    ${segHtml('esT',[['1','Task 1 · report'],['2','Task 2 · essay']],e.task)}
+    <div class="hdr">The question</div><textarea class="inp g esq" id="esQ" rows="3" placeholder="Paste the task question">${esc(e.q||'')}</textarea>
+    ${t1?`<div class="hdr">Task 1 picture</div>${e.chart?`<div class="g attach"><img src="${esc(e.chart)}" alt=""><div class="at-b"><button class="gpill sm" data-a="esPick" data-k="chart">${ico('image')} Change</button><button class="gpill sm red" data-a="esDrop" data-k="chart">${ico('trash')} Remove</button></div></div>`
+      :`<button class="addbox" data-a="esPick" data-k="chart">${ico('image')}<b>Attach the chart picture</b><small>The coach checks your numbers against it</small></button>`}`:''}
+    <div class="hdr">Your ${t1?'report':'essay'}<span class="hs" id="wcN"></span></div>
+    <textarea class="inp g essay" id="es" placeholder="Type or paste it here…">${esc(e.text||'')}</textarea>
+    ${e.photo?`<div class="g attach"><img src="${e.photo}" alt=""><div class="at-b"><span class="t2">Photo of your handwriting</span><button class="gpill sm red" data-a="esDrop" data-k="photo">${ico('trash')} Remove</button></div></div>`
+      :`<button class="addbox sm" data-a="esPick" data-k="photo">${ico('image')}<b>Or a photo of your handwriting</b></button>`}
+    <div class="sp"></div><button class="ibig w" id="esChk">${ico('spark')} ${e.res?'Check again':'Get my band'}</button>
+    <div id="esRes">${e.res?essayRes(e.res,e):''}</div>`,
+    after:el=>{const ta=$('#es',el),q=$('#esQ',el),wc=()=>{const n=(ta.value.match(/\S+/g)||[]).length;$('#wcN',el).textContent=n+' words · aim '+aim+'+';$('#wcN',el).classList.toggle('ok',n>=aim)};wc();
+      ta.addEventListener('input',()=>{wc();e.text=ta.value;save()});q.addEventListener('input',()=>{e.q=q.value;save()});
+      segWire($('#esT',el),v=>{e.task=v;save();refresh()});
+      $('#esChk',el).onclick=()=>essayCheck(el,e)}};
+};
+const imgData=(src,max=1600)=>new Promise((res,rej)=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.85))};im.onerror=rej;im.src=src});
+ACT.esPick=b=>{const k=b.dataset.k,i=document.createElement('input');i.type='file';i.accept='image/*';if(k==='photo')i.capture='environment';
+  i.onchange=async()=>{const f=i.files[0];if(!f||!ESS)return;try{const u=URL.createObjectURL(f);ESS[k]=await imgData(u);URL.revokeObjectURL(u);save();refresh()}catch(e){toast('Could not open the picture')}};i.click()};
+ACT.esDrop=b=>{if(!ESS)return;ESS[b.dataset.k]='';save();refresh()};
+async function essayCheck(el,e){
+  const b=$('#esChk',el),words=(e.text.match(/\S+/g)||[]).length;
+  if(!e.photo&&words<30){toast('Write at least 30 words, or add a photo');return}
+  if(!e.q.trim()){toast('Add the question first');$('#esQ',el).focus();return}
+  b.disabled=true;b.innerHTML='<span class="spin"></span> Checking…';
+  try{const body={text:e.text,question:e.q,task:'Task '+e.task};
+    if(e.task==='1'&&e.chart)body.chart=e.chart.startsWith('data:')?e.chart:await imgData(e.chart).catch(()=>undefined);
+    if(e.photo)body.photo=e.photo;
+    const r=await ai('write',body);e.res=r;e.band=r.band;e.date=today();if(r.transcript&&!e.text.trim())e.text=r.transcript;
+    (r.marked||[]).slice(0,30).forEach(m=>{if(m.kind==='grammar'||m.kind==='word')S.mistakes.push({from:m.from,to:m.to,why:m.why,at:today(),src:'essay'})});save();refresh();reward('Checked','band '+r.band);
+  }catch(err){toast(e.photo&&words<30&&err.code==='short'?'Reading handwriting needs the AI update (waiting for your OK)':err.message);b.disabled=false;b.innerHTML=ico('spark')+' Get my band'}
+}
+function essayRes(r,e){
+  const cr=r.crit||{},nm={tr:'Task',cc:'Coherence',lr:'Vocabulary',gra:'Grammar'},text=(e&&e.text)||'';
+  const missed=aiProfile().targetWords.filter(w=>!new RegExp('\\b'+w.split(' ')[0].replace(/[^a-z-]/gi,''),'i').test(text)).slice(0,6);
+  return `<div class="jc jband" style="--c:#4338FF"><div><small>Your band</small><b data-grow="${r.band||0}">0</b></div>
+    <div class="crit">${Object.keys(nm).map(k=>cr[k]?`<div><b>${cr[k].band}</b><small>${nm[k]}</small></div>`:'').join('')}</div></div>
+    ${Object.keys(nm).some(k=>cr[k]&&cr[k].why)?`<div class="g list" style="margin-top:12px">${Object.keys(nm).map(k=>cr[k]&&cr[k].why?`<div class="row static"><span class="band-b sm">${cr[k].band}</span><div class="rc"><div class="tx">${nm[k]}<small>${esc(cr[k].why)}</small></div></div></div>`:'').join('')}</div>`:''}
+    ${(r.marked||[]).length?sec('Fix these',r.marked.length+'',`<div class="g list">${r.marked.map(m=>`<div class="row static"><div class="rc"><div class="tx"><s>${esc(m.from)}</s> → <b>${esc(m.to)}</b><small>${esc(m.why)}</small></div></div></div>`).join('')}</div>`):''}
+    ${missed.length?sec('Topic words you did not use','try one',`<div class="g pad"><div class="subs">${missed.map(w=>`<span>${esc(w)}</span>`).join('')}</div></div>`):''}
+    ${(r.synonyms||[]).length?sec('Better words','',`<div class="g list">${r.synonyms.map(s=>`<div class="row static"><div class="rc"><div class="tx"><b>${esc(s.word)}</b><small>${esc((s.alts||[]).join(' · '))}</small></div></div></div>`).join('')}</div>`):''}
+    ${r.better?sec('Your weakest paragraph, better','',`<div class="g pad" style="line-height:1.55;font-size:15.5px">${esc(r.better)}</div>`):''}`;
+}
+ACT.essayTimer=b=>openClock('timer',{start:{mode:'timer',secs:(b.dataset.t==='1'?20:40)*60,label:'Writing Task '+b.dataset.t,ref:{title:'Writing Task '+b.dataset.t}}});
+
+/* ---------- ASK ME: a voice call (big orb, you talk, it answers by voice, about anything; the transcript stays) ---------- */
+const GREET=['Hey! How is your day going so far?','Hi there. What have you been up to today?','Hello! Anything interesting happen today?','Hey, good to hear you. What is on your mind?'];
+ACT.call=()=>startCall();
+function startCall(){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){toast('Voice talk needs Chrome');return}
+  const C={msgs:[],on:true,muted:false,t0:Date.now(),rec:null,busy:false};
+  const el=document.createElement('div');el.className='full call';$('#app').appendChild(el);
+  el.innerHTML=`<div class="fbar"><span></span><span class="cl-t" id="clT">0:00</span><span></span></div>
+    <div class="cl-top"><div class="cl-who">Coach</div><div class="cl-st" id="clS">Calling…</div></div>
+    <div class="cl-orb" id="clO"><canvas id="clOrb"></canvas></div><div class="cl-live" id="clL"></div>
+    <div class="fbody cl-tr" id="clTr"></div>
+    <div class="cl-bar"><button class="cl-b" id="clMute">${ico('mic')}<span>Mute</span></button><button class="cl-b end" id="clEnd">${ico('close')}<span>End</span></button></div>`;
+  const orb=typeof Orb!=='undefined'?Orb.mount($('#clOrb',el),{size:210}):null;
+  const st=t=>{$('#clS',el).textContent=t},tick=setInterval(()=>{const s=Math.round((Date.now()-C.t0)/1000);$('#clT',el).textContent=Math.floor(s/60)+':'+pad2(s%60)},1000);
+  const draw=()=>{$('#clTr',el).innerHTML=C.msgs.map(m=>`<div class="cl-m ${m.r}">${esc(m.t)}${m.note&&m.note.to?`<small>Say it like this: <b>${esc(m.note.to)}</b></small>`:''}</div>`).join('');const tr=$('#clTr',el);tr.scrollTop=tr.scrollHeight};
+  const close=fromBack=>{if(!C.on)return;C.on=false;clearInterval(tick);try{C.rec&&C.rec.abort()}catch(e){}stopVoice();orb&&orb.destroy();
+    if(C.msgs.some(m=>m.r==='u')){(S.ai.calls=S.ai.calls||[]).push({date:today(),at:C.t0,secs:Math.round((Date.now()-C.t0)/1000),msgs:C.msgs});
+      C.msgs.forEach(m=>{if(m.note&&m.note.to&&!S.ai.phrases.some(p=>p.to===m.note.to))S.ai.phrases.push({from:m.note.from||'',to:m.note.to,why:'from your talk',ok:false,at:today()})});save()}
+    el.classList.remove('on');setTimeout(()=>el.remove(),550);if(!fromBack)dropLayer(onBack);if(tab==='coach')refreshSoon()};
+  const onBack=()=>close(true);addLayer(onBack);$('#clEnd',el).onclick=()=>close(false);
+  $('#clMute',el).onclick=()=>{C.muted=!C.muted;$('#clMute',el).classList.toggle('on',C.muted);$('#clMute span',el).textContent=C.muted?'Unmute':'Mute';
+    if(C.muted){try{C.rec&&C.rec.abort()}catch(e){}st('Muted')}else if(!C.busy)listen()};
+  $('#clO',el).onclick=()=>{if(C.busy==='speak'){stopVoice();C.busy=false;listen()}}; // tap the orb = interrupt and talk
+  requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add('on')));
+  const say=async t=>{C.busy='speak';st('Speaking…');await speak(t,orb);C.busy=false};
+  function listen(){
+    if(!C.on||C.muted||C.busy)return;let fin='',lvl=0;const r=new SR();C.rec=r;r.lang='en-GB';r.interimResults=true;r.continuous=false;r.maxAlternatives=1;
+    st('Listening…');orb&&orb.state('listen');$('#clL',el).textContent='';
+    r.onresult=ev=>{let it='';for(let i=ev.resultIndex;i<ev.results.length;i++){const x=ev.results[i];if(x.isFinal)fin+=x[0].transcript;else it+=x[0].transcript}$('#clL',el).textContent=(fin+' '+it).trim();lvl=1;orb&&orb.level(.6)};
+    r.onerror=ev=>{if(ev.error==='not-allowed'||ev.error==='service-not-allowed'){toast('The microphone is blocked');C.muted=true;st('Microphone blocked')}};
+    r.onend=()=>{if(C.rec!==r)return;C.rec=null;orb&&orb.state('idle');const t=fin.trim();if(!C.on)return;if(t)answer(t);else if(!C.muted)setTimeout(listen,250)};
+    try{r.start()}catch(e){setTimeout(listen,400)}
+  }
+  async function answer(t){
+    C.msgs.push({r:'u',t});$('#clL',el).textContent='';draw();C.busy='think';st('Thinking…');orb&&orb.state('think');let r;
+    try{r=await ai('talk',{msgs:C.msgs.slice(-16)})}catch(e){if(e.code==='missing'){try{r=await ai('coach',{msgs:C.msgs.slice(-12)})}catch(e2){r={reply:e2.message}}}else r={reply:e.message}}
+    if(!C.on)return;const reply=String(r.reply||'Sorry, say that again?');C.msgs.push({r:'a',t:reply,note:r.note||null});draw();C.busy=false;await say(reply);if(C.on)listen();
+  }
+  (async()=>{const g=GREET[Math.floor(Math.random()*GREET.length)];C.msgs.push({r:'a',t:g});draw();await say(g);listen()})();
+}
+/* a saved talk */
+PAGES.talk=i=>{const c=(S.ai.calls||[])[+i];if(!c)return '<div class="empty">Not found</div>';
+  return `<div class="nav"><button class="back" data-a="back">${ico('back')}Coach</button></div><div class="lt">Your talk</div><div class="lsub">${esc(fmtShort(c.date))} · ${Math.max(1,Math.round(c.secs/60))} min</div>
+    <div class="msgs">${c.msgs.map(m=>`<div class="bub ${m.r}">${esc(m.t)}${m.note&&m.note.to?`<div class="b-note">Say it like this: <b>${esc(m.note.to)}</b></div>`:''}${m.r==='a'?`<div class="b-act"><button data-a="sayT" data-t="${esc(m.t)}">${ico('sound')} Hear</button></div>`:''}</div>`).join('')}</div>`};
+ACT.sayT=b=>speak(b.dataset.t);
 
 /* ---------- speaking mock ---------- */
-ACT.talk=()=>startMock('practice');
+ACT.talk=()=>startCall();
 ACT.mock=b=>{const mode=b.dataset.m;
   sheet(sbar(mode==='exam'?'Speaking mock':'Practice','Cancel','')+`<div class="sbody"><div class="g list">
     ${[['full','Full test','Part 1 · 2 · 3 · about 12 minutes'],['1','Part 1','4 short questions · 4 minutes'],['2','Part 2','Cue card: 1 min to prepare, 2 min to talk'],['3','Part 3','Discussion · the examiner follows up on your answers']].map(([k,n,d])=>`<div class="row" data-k="${k}">${tile(k==='full'?'mic':'chat',k==='full'?'c-red':'c-ind')}<div class="rc"><div class="tx">${n}<small>${d}</small></div>${chev}</div></div>`).join('')}</div>
     <div class="foot">${mode==='exam'?'The examiner reads each question in the '+VOICE+' voice. Recording starts by itself.':'You read each question and tap the mic when ready.'} Headphones help.</div></div>`,{after:(el,close)=>{
       $$('[data-k]',el).forEach(r=>r.onclick=()=>{close();setTimeout(()=>startMock(mode,r.dataset.k),320)})}});
 };
-function mockQuestions(part){
-  const T=today(),tp=paused(T)?topicOfWeek(0):topicFor(T),C=CONTENT[tp.id]||CONTENT.food,pick=(a,n)=>a.slice().sort(()=>Math.random()-.5).slice(0,n);
+function mockQuestions(part,tid){
+  const tp=tid?topicById(tid):curTopic(),C=CONTENT[tp.id]||CONTENT.food,pick=(a,n)=>a.slice().sort(()=>Math.random()-.5).slice(0,n);
   const p1=pick(C.sp1,4).map(q=>({p:1,q:q.q,secs:45})),p2=pick(C.sp2,1).map(q=>({p:2,q:q.q,b:q.b,secs:120,prep:60})),p3=pick(C.sp3,3).map(q=>({p:3,q:q.q,secs:80}));
   return part==='1'?p1:part==='2'?p2:part==='3'?p3:[...p1,...p2,...p3];
 }
@@ -137,9 +221,9 @@ function mockQuestions(part){
 const FU_MAX={1:1,2:1,3:2};
 const toB64=blob=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(String(f.result).split(',')[1]);f.readAsDataURL(blob)});
 const inTime=(p,ms)=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(new Error('slow')),ms))]);
-function startMock(mode,part='full'){
-  const tp=paused(today())?topicOfWeek(0):topicFor(today());
-  const M={mode,qs:mockQuestions(part),i:0,res:[],jobs:[],hist:[],rec:null,stream:null,off:false,lastP:0};
+function startMock(mode,part='full',tid){
+  const tp=tid?topicById(tid):curTopic();
+  const M={mode,qs:mockQuestions(part,tp.id),i:0,res:[],jobs:[],hist:[],rec:null,stream:null,off:false,lastP:0};
   const el=document.createElement('div');el.className='full mock';$('#app').appendChild(el);
   el.innerHTML=`<div class="fbar"><button class="ck-x" id="mX">${ico('close')}</button><div class="mk-prog" id="mProg"></div><span style="width:40px"></span></div>
     <div class="fbody mbody"><div class="mk-part" id="mP"></div><div class="mk-v" id="mV" hidden></div><canvas id="mOrb"></canvas><div class="mq" id="mQ"></div><div class="mcue" id="mB"></div>
@@ -211,7 +295,7 @@ function startMock(mode,part='full'){
     await Promise.all(M.jobs);if(M.off)return;
     const ok=M.res.filter(x=>x.r),avg=k=>ok.length?Math.round(ok.reduce((a,x)=>a+(+((x.r.crit||{})[k])||+x.r.band||0),0)/ok.length*2)/2:null,band=ok.length?Math.round(ok.reduce((a,x)=>a+(+x.r.band||0),0)/ok.length*2)/2:null;
     const ups=[];ok.forEach(x=>(x.r.mistakes||[]).forEach(m=>{if(m.from&&m.to&&!ups.some(u=>u.to===m.to))ups.push(m)}));
-    if(band!=null){S.talks.push({date:today(),band,mode:M.mode,n:ok.length,crit:{fc:avg('fc'),lr:avg('lr'),gra:avg('gra'),p:avg('p')}});ups.slice(0,12).forEach(u=>{if(!S.ai.phrases.some(p=>p.to===u.to))S.ai.phrases.push({from:u.from,to:u.to,why:u.why,ok:false,at:today()})});save()}
+    if(band!=null){S.talks.push({date:today(),band,mode:M.mode,n:ok.length,topic:tp.id,crit:{fc:avg('fc'),lr:avg('lr'),gra:avg('gra'),p:avg('p')}});ups.slice(0,12).forEach(u=>{if(!S.ai.phrases.some(p=>p.to===u.to))S.ai.phrases.push({from:u.from,to:u.to,why:u.why,ok:false,at:today()})});save()}
     orb&&orb.state('idle');
     $('.mbody',el).innerHTML=`<div class="mres"><small>Your band</small><div class="mk-band">${band==null?'—':band}</div>
         ${band!=null?`<div class="mk-crit">${[['fc','Fluency'],['lr','Vocabulary'],['gra','Grammar'],['p','Pronunciation']].map(([k,n])=>`<div><b>${avg(k)}</b><span>${n}</span></div>`).join('')}</div>`:`<div style="opacity:.7;margin-top:8px">${esc((M.res.find(x=>x.err)||{}).err||'No answer was checked.')}</div>`}</div>

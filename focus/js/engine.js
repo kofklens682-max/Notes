@@ -1,9 +1,6 @@
-/* Focus 2 — the brain. Suggests, never forces (his rule, 7 Dec): what fits now, what your day looks like, which topic week you are in.
-   - WIUT calendar 2026–27 (from his photo): teaching weeks, reflection, assessment, holidays.
-   - Exam season = university first; IELTS course paused until the last exam is over.
-   - Topic week (his design): Mon read + topic words · Tue collocations · Wed phrasal verbs + expressions · Thu grammar ·
-     Fri listening + review · Sat writing · Sun speaking mock + proof. Learn first, produce at the end.
-   - 18 topics, easy → hard, one week each; he can reorder / remove. Grammar = its own track, 2–4 structures a week. */
+/* Focus 2 — the brain. 5th review (8 Dec): a library tracker. The course = topics of 7 steps in order, never tied to a day.
+   - WIUT calendar 2026–27 (from his photo) and exams stay for the exam countdown and the exam sheets.
+   - 18 topics, easy → hard; he can reorder / remove them on the Plan tab. Grammar = 2–3 structures per topic. */
 'use strict';
 
 /* ---------- WIUT 2026–27 ---------- */
@@ -25,28 +22,40 @@ function lastExamDay(){ // the end of exam season: the later of the last known e
   const known=S.exams.filter(e=>e.date).map(e=>e.date).sort().pop()||'',fixed='2026-12-25';return known>fixed?known:fixed}
 function examSeason(d){const p=periodOf(d);if(p&&(p.k==='refl'||p.k==='assess'||p.k==='resit'))return true;const e=nextExam(d);return !!(e&&daysBetween(d,e.date)<=10)}
 
-/* ---------- topic course ---------- */
-const WEEK=[
- {k:'read', day:'Mon',name:'Reading + topic words',short:'Read',icon:'read',color:'c-tea',main:'Read 2 articles and learn the topic words',extra:'Read one more page inside Focus'},
- {k:'colS', day:'Tue',name:'Collocations',short:'Collocations',icon:'chain',color:'c-org',main:'Collocations for speaking, say each one in a sentence',extra:'Collocations for writing'},
- {k:'phr',  day:'Wed',name:'Phrasal verbs + expressions',short:'Phrasal',icon:'quote',color:'c-pnk',main:'Phrasal verbs, then natural expressions',extra:'Say a 1-minute story using 5 of them'},
- {k:'gram', day:'Thu',name:'Grammar',short:'Grammar',icon:'grammar',color:'c-ind',main:'This week’s structures: lesson + 5 checks',extra:'Write 5 sentences about the topic with them'},
- {k:'lis',  day:'Fri',name:'Listening + review',short:'Listen',icon:'head',color:'c-pur',main:'One talk or podcast, then review the week',extra:'Re-read your copybook words aloud'},
- {k:'write',day:'Sat',name:'Writing',short:'Write',icon:'pen',color:'c-blu',main:'Task 2 essay (40 min) with the week’s words',extra:'Task 1 (20 min)'},
- {k:'speak',day:'Sun',name:'Speaking mock + proof',short:'Speak',icon:'mic',color:'c-red',main:'Speaking mock with the coach (Part 1, 2, 3)',extra:'See what you learned this week'}];
-const stopOf=d=>WEEK[(wd(d)+6)%7];
+/* ---------- the course (5th review, 8 Dec): NO weekdays, NO dates. Each topic = 7 steps in a fixed recommended order.
+   The app always shows the first step not done as NEXT. All 7 done = the next topic opens at once. Missed days: nothing. ---------- */
+const STEPS=[
+ {k:'read', name:'Reading',      icon:'read',   color:'c-tea'},
+ {k:'colS', name:'Collocations', icon:'chain',  color:'c-org'},
+ {k:'phr',  name:'Phrasal verbs',icon:'quote',  color:'c-pnk'},
+ {k:'gram', name:'Grammar',      icon:'grammar',color:'c-ind'},
+ {k:'lis',  name:'Listening',    icon:'head',   color:'c-pur'},
+ {k:'write',name:'Writing',      icon:'pen',    color:'c-blu'},
+ {k:'speak',name:'Speaking',     icon:'mic',    color:'c-red'}];
+const WEEK=STEPS; // old name, same list
+const stepOf=k=>STEPS.find(s=>s.k===k);
 function topicIds(){const all=TOPICS.map(t=>t.id),o=(S.course.order||all).filter(id=>all.includes(id)&&!S.course.removed.includes(id));all.forEach(id=>{if(!o.includes(id)&&!S.course.removed.includes(id))o.push(id)});return o}
 const topicById=id=>TOPICS.find(t=>t.id===id);
-function courseStart(){if(!S.course.start){S.course.start=monOf(today());save()}return S.course.start} // 8 Dec: the course does not wait for exams (his answer)
-function weekNo(d){const s=courseStart();return d<s?-1:Math.floor(daysBetween(s,d)/7)}
-function topicOfWeek(n){const ids=topicIds();return n<0?null:topicById(ids[n%ids.length])}
-const topicFor=d=>topicOfWeek(weekNo(d));
-const weekMon=n=>addDays(courseStart(),7*n);
 const stopKey=(tid,k)=>tid+':'+k;
 const stopDone=(tid,k)=>!!S.stops[stopKey(tid,k)];
-const paused=d=>weekNo(d)<0; // exams never pause the course now
+const stepsDone=tid=>STEPS.filter(s=>stopDone(tid,s.k)).length;
+/* the current topic = the first one with a step not done (so old data moves over by itself) */
+function curIdx(){const ids=topicIds(),i=ids.findIndex(id=>stepsDone(id)<STEPS.length);return i<0?ids.length:i}
+const courseDone=()=>curIdx()>=topicIds().length;
+function curTopic(){const ids=topicIds();return topicById(ids[Math.min(curIdx(),ids.length-1)])}
+const topicIndex=id=>topicIds().indexOf(id);
+function nextStep(){if(courseDone())return null;const tp=curTopic();return {tp,i:curIdx(),step:STEPS.find(s=>!stopDone(tp.id,s.k))}}
+const stepNo=k=>STEPS.findIndex(s=>s.k===k)+1;
+function courseCount(){const ids=topicIds();let d=0;ids.forEach(id=>d+=stepsDone(id));return {done:d,total:ids.length*STEPS.length}}
+/* can this topic's steps be ticked? only the current one (and undo on the topic just finished, while nothing of the next is done) */
+function canMark(tid){const i=topicIndex(tid),c=curIdx();if(i===c)return true;if(i===c-1){const ids=topicIds();return !ids[c]||stepsDone(ids[c])===0}return false}
+/* old names, kept so the clock, coach and islands still work: the "week" is now the topic number */
+const weekNo=()=>Math.min(curIdx(),topicIds().length-1);
+const topicFor=()=>curTopic();
+const paused=()=>false;
+const topicOfWeek=n=>topicById(topicIds()[clamp(n,0,topicIds().length-1)]);
 
-/* grammar track: easy → hard, 3 structures a week (some weeks 2, the hard ones), separate from topics */
+/* grammar: easy → hard, 3 structures per topic (some topics 2, the hard ones) */
 const GORDER=['Advanced comparatives','Concession','Participle clauses','Reduced relative clauses','Advanced relative clauses','Cleft sentences','Fronting and emphasis','Inversion',
  'Modal perfects','Wish, if only, would rather','Mixed conditionals','Inverted conditionals','Causatives','Advanced passive','Hedging','Reporting verbs','Nominalisation','Academic linking',
  'Discourse markers','Gerund vs infinitive meaning','Future perfect and continuous','Ellipsis and substitution','Dependent prepositions','Articles with abstract nouns','Subjunctive',
@@ -81,21 +90,7 @@ function freeGaps(d,from=hm('07:00'),to=hm('23:00')){
   return gaps;
 }
 
-/* ---------- suggestions (what fits now) ---------- */
-function suggestions(d,mins){
-  const out=[],T=d,n=weekNo(T),tp=topicFor(T);
-  if(n<0){const t0=topicOfWeek(0);out.push({id:'prev',title:'Look at week 1: '+t0.name,why:'Your course starts '+fmtShort(courseStart())+'.',mins:15,kind:'learn',icon:'learn',color:t0.color,open:['week','0']})}
-  else{
-    const s=stopOf(T),done=stopDone(tp.id,s.k);
-    if(!done)out.push({id:'main',title:s.name,why:tp.name+' · '+s.main,mins:60,kind:'learn',icon:s.icon,color:s.color,open:['day',s.k]});
-    // earlier days of this week not done yet (catch up, no pressure)
-    WEEK.slice(0,(wd(T)+6)%7).filter(x=>!stopDone(tp.id,x.k)).slice(0,2).forEach(x=>out.push({id:'cu'+x.k,title:'Catch up: '+x.name,why:'From '+x.day+' · '+tp.name,mins:45,kind:'learn',icon:x.icon,color:x.color,open:['day',x.k]}));
-    out.push({id:'extra',title:s.extra,why:'The 30-minute part of '+s.name.toLowerCase(),mins:30,kind:'learn',icon:'spark',color:'c-ind',open:['day',s.k]});
-    if((wd(T)+6)%7>=3){const g=gramOfWeek(n);if(g.length)out.push({id:'use',title:'Use '+g.map(x=>x.n.toLowerCase()).join(', '),why:'Say 3 sentences about '+tp.name.toLowerCase()+' with it',mins:10,kind:'learn',icon:'grammar',color:'c-ind',open:['grammar',String(GRAM.indexOf(g[0]))]})}
-  }
-  if(examSeason(T)&&!S.exams.some(e=>/communication|acs/i.test(e.name)))out.push({id:'addex',title:'Add your ACS exam date',why:'Not published yet. Add it the day it appears.',mins:2,kind:'info',icon:'cal',color:'c-gry',act:'addExam'});
-  if(S.small[T])return out.filter(x=>x.mins<=15).slice(0,1);
-  return out.filter(x=>!(S.skipped[T]||[]).includes(x.id));
-}
+function suggestions(){return []} // the weekday suggestions are gone (5th review)
+const gramOfTopic=i=>gramOfWeek(i);
 function focusMins(d){return S.focusLog.filter(f=>f.date===d).reduce((a,f)=>a+f.mins,0)}
 function logFocus(mins,what,kind){if(mins<1)return;S.focusLog.push({date:today(),at:nowMin(),mins:Math.round(mins),what,kind});save()}

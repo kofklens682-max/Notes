@@ -91,5 +91,10 @@ const SYN={food:{
 "have bigger fish to fry":["have more important matters to deal with","have other priorities","have better things to do"],
 "a bitter pill to swallow":["a hard truth to accept","an unwelcome reality","a painful fact"],
 "the icing on the cake":["a welcome bonus","the finishing touch","a pleasant extra"],
-"spill the beans":["let the secret out","give the game away","reveal a secret"]
+"spill the beans":["let the secret out","give the game away","reveal a secret"],
+"tuck in":["dig in","start eating","get stuck in"],
+"heat up":["warm up","reheat","microwave"],
+"go off":["go bad","spoil","turn sour"],
+"stock up on":["buy in bulk","build up a supply of","fill the cupboards with"],
+"chop up":["cut up","dice","slice"]
 }};

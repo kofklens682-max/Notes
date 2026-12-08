@@ -26,11 +26,11 @@ const Tools=(()=>{
 .tl-glow{position:absolute;left:50%;top:50%;width:260px;height:260px;margin:-130px 0 0 -130px;border-radius:50%;background:radial-gradient(closest-side,rgba(125,122,255,.55),rgba(125,122,255,0));opacity:0;transform:scale(.6);pointer-events:none}
 .tl-glow.on{animation:tlGlow 1.2s ease-out forwards}
 @keyframes tlGlow{0%{opacity:0;transform:scale(.5)}30%{opacity:1}100%{opacity:.25;transform:scale(1.15)}}
-.tl-res{font-size:120px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-3px;text-shadow:0 8px 30px rgba(88,86,214,.7);position:relative}
+.tl-res{font-size:120px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-3px;text-shadow:0 8px 30px rgba(67,56,255,.7);position:relative}
 .tl-res.rolling{opacity:.92;filter:blur(.4px)}
 .tl-res.pop{animation:tlPop .6s ${SPR}}
 @keyframes tlPop{0%{transform:scale(.7)}100%{transform:scale(1)}}
-.tl-go{width:100%;height:64px;border-radius:99px;font-size:22px;font-weight:800;color:#fff;background:linear-gradient(180deg,#7D7AFF,#5856D6);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 14px 30px -12px rgba(88,86,214,.9);transition:transform .3s ${SPR},opacity .2s;touch-action:manipulation}
+.tl-go{width:100%;height:64px;border-radius:99px;font-size:22px;font-weight:800;color:#fff;background:linear-gradient(180deg,#7A70FF,#4338FF);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 14px 30px -12px rgba(67,56,255,.9);transition:transform .3s ${SPR},opacity .2s;touch-action:manipulation}
 .tl-go:active{transform:scale(.95)}.tl-go[disabled]{opacity:.55}
 .tl-hist{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;min-height:36px}
 .tl-hc{min-width:42px;height:34px;padding:0 12px;border-radius:99px;background:rgba(255,255,255,.12);border:.5px solid rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;font-variant-numeric:tabular-nums;animation:tlPop .45s ${SPR}}
@@ -40,12 +40,12 @@ const Tools=(()=>{
 .tl-chips::-webkit-scrollbar{display:none}
 .tl-ch{flex:none;height:38px;padding:0 16px;border-radius:99px;background:rgba(255,255,255,.12);border:.5px solid rgba(255,255,255,.22);color:#fff;font-weight:600;font-size:15px;transition:transform .3s ${SPR},background .2s;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .tl-ch:active{transform:scale(.93)}
-.tl-ch.on{background:#5856D6;border-color:transparent;box-shadow:0 8px 18px -10px rgba(88,86,214,.9)}
+.tl-ch.on{background:#4338FF;border-color:transparent;box-shadow:0 8px 18px -10px rgba(67,56,255,.9)}
 .tl-ch.add{color:#9D9BFF}
 .tl-stage{position:relative;width:min(300px,86vw);aspect-ratio:1;margin:6px 0 2px;flex:none}
 .tl-stage canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;touch-action:none;box-shadow:0 18px 40px -14px rgba(0,0,0,.6),0 0 0 5px rgba(255,255,255,.14);cursor:grab}
 .tl-ptr{position:absolute;left:50%;top:-12px;width:30px;height:34px;margin-left:-15px;z-index:3;transform-origin:50% 8px;filter:drop-shadow(0 3px 5px rgba(0,0,0,.45));pointer-events:none}
-.tl-hub{position:absolute;left:50%;top:50%;width:78px;height:78px;margin:-39px 0 0 -39px;border-radius:50%;z-index:2;font-weight:800;font-size:15px;letter-spacing:1px;color:#2b2a7a;background:radial-gradient(circle at 35% 25%,#fff,#e4e3ff 55%,#b9b7f5);box-shadow:inset 0 2px 3px #fff,inset 0 -4px 8px rgba(88,86,214,.35),0 6px 16px rgba(0,0,0,.4);transition:transform .3s ${SPR};touch-action:manipulation}
+.tl-hub{position:absolute;left:50%;top:50%;width:78px;height:78px;margin:-39px 0 0 -39px;border-radius:50%;z-index:2;font-weight:800;font-size:15px;letter-spacing:1px;color:#2b2a7a;background:radial-gradient(circle at 35% 25%,#fff,#e4e3ff 55%,#b9b7f5);box-shadow:inset 0 2px 3px #fff,inset 0 -4px 8px rgba(67,56,255,.35),0 6px 16px rgba(0,0,0,.4);transition:transform .3s ${SPR};touch-action:manipulation}
 .tl-hub:active{transform:scale(.9)}
 .tl-msg{text-align:center;color:rgba(255,255,255,.75);font-size:16px;line-height:1.4;padding:34px 24px}
 .tl-win{position:relative;width:100%;padding:18px 16px 16px;text-align:center;animation:tlPop .55s ${SPR};overflow:hidden}
@@ -53,7 +53,7 @@ const Tools=(()=>{
 .tl-win b{display:block;font-size:34px;font-weight:800;margin:4px 0 14px;word-break:break-word;text-shadow:0 4px 22px rgba(255,204,0,.6)}
 .tl-win .tl-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 .tl-b2{height:44px;padding:0 20px;border-radius:99px;font-weight:700;font-size:16px;color:#fff;background:rgba(255,255,255,.16);border:.5px solid rgba(255,255,255,.3);box-shadow:inset 0 1px 0 rgba(255,255,255,.3);transition:transform .3s ${SPR}}
-.tl-b2:active{transform:scale(.93)}.tl-b2.pri{background:#5856D6;border-color:transparent}
+.tl-b2:active{transform:scale(.93)}.tl-b2.pri{background:#4338FF;border-color:transparent}
 .tl-cf{position:absolute;top:50%;left:50%;width:8px;height:8px;border-radius:2px;pointer-events:none;animation:tlCf 1s cubic-bezier(.2,.8,.3,1) forwards}
 @keyframes tlCf{to{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:0}}
 .tl-ta{min-height:150px;resize:none;line-height:1.4;font-family:inherit}
@@ -120,7 +120,7 @@ const Tools=(()=>{
   }
 
   /* ================= 2) Name wheel ================= */
-  const PAL=['#5856D6','#FF9500','#34C759','#FF2D55','#30B0C7','#AF52DE','#FFCC00','#007AFF','#FF3B30','#00C7BE'];
+  const PAL=['#4338FF','#FF9500','#34C759','#FF2D55','#30B0C7','#AF52DE','#FFCC00','#007AFF','#FF3B30','#00C7BE'];
   function wheel(el){
     css();
     const C=S.clock;if(!Array.isArray(C.names))C.names=[];

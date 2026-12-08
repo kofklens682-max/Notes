@@ -182,7 +182,7 @@ function secClocks(body){
 }
 function ringClock(){ // the day as a circle: midnight at the top, your blocks around it, a hand for now
   const T=today(),bl=blocksFor(T),arc=(f,t,r)=>{const a0=f/1440*2*Math.PI,a1=t/1440*2*Math.PI,x0=150+r*Math.sin(a0),y0=150-r*Math.cos(a0),x1=150+r*Math.sin(a1),y1=150-r*Math.cos(a1);return `M${x0} ${y0} A${r} ${r} 0 ${t-f>720?1:0} 1 ${x1} ${y1}`};
-  const col={study:'#8F8CFF',work:'#C7C7CC',uni:'#5CD3E8',lesson:'#FFB547',busy:'#CC7BF0',task:'#7D7AFF',exam:'#FF6E66',group:'#4BE3D9'};
+  const col={study:'#8F8CFF',work:'#C7C7CC',uni:'#5CD3E8',lesson:'#FFB547',busy:'#CC7BF0',task:'#7A70FF',exam:'#FF6E66',group:'#4BE3D9'};
   const hours=[0,3,6,9,12,15,18,21].map(h=>{const a=h/24*2*Math.PI;return `<text x="${150+96*Math.sin(a)}" y="${150-96*Math.cos(a)+5}" text-anchor="middle" font-size="13" fill="rgba(255,255,255,.6)">${h}</text>`}).join('');
   const night=`<path d="${arc(23*60,1440,128)}" stroke="rgba(255,255,255,.08)" stroke-width="20" fill="none"/><path d="${arc(0,7*60,128)}" stroke="rgba(255,255,255,.08)" stroke-width="20" fill="none"/>`;
   return `<div class="ck-big"><svg viewBox="0 0 300 300" width="300" height="300"><circle cx="150" cy="150" r="128" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="20"/>${night}

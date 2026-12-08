@@ -1,75 +1,50 @@
-/* Focus 2 — Today. Opens with ONE big suggestion + Start. Swipe the card = your day. "I have 15/30/60/90" changes what fits.
-   Other ideas sit in a row below. Small day = one short thing (once a week). Never forces anything. */
+/* Focus 2.1 — Today (5th review, 8 Dec). Header like Teacher Home (title + clock + settings on one line under the status bar).
+   First: the NEXT STEP as a big juicy card (tap = open it). Then small glass widgets, 2 per row, equal height:
+   Course ring · Band line · Exam countdown · Words learned. No weekdays, no "today's day", no catch-up, no streaks. */
 'use strict';
 
-const HEX={'c-ind':'#5856D6','c-blu':'#0A84FF','c-grn':'#34C759','c-org':'#FF9500','c-red':'#FF3B30','c-pnk':'#FF2D55','c-tea':'#30B0C7','c-pur':'#AF52DE','c-yel':'#E0A800','c-gry':'#8E8E93','c-mnt':'#00C7BE','c-brn':'#A2845E'};
-function dayPick(T){return S.picks[T]||(S.picks[T]={mins:0,first:null})}
-function periodLabel(d){
-  const h=holidayOf(d);if(h)return 'University off'+(h.name?' · '+h.name:'');
-  if(DAYS_OFF[d])return DAYS_OFF[d];const p=periodOf(d);if(!p)return '';
-  return p.k==='teach'?'Teaching week '+p.tw:(WIUT.find(x=>x[0]===p.from)||[])[3]||'';
+function nextCard(){
+  const nx=nextStep();
+  if(!nx)return `<div class="jc jbig" style="--c:#34C759" data-a="tab" data-t="plan"><div class="jk"><span class="jpill">${ico('trophy')} Course complete</span></div>
+    <div class="jrow"><span class="jpic">${ico('trophy')}</span><div class="jx"><h2>All ${topicIds().length} topics done</h2><p>Open the Plan to look back at any topic.</p></div></div></div>`;
+  const {tp,i,step}=nx,n=stepsDone(tp.id);
+  return `<div class="jc jbig" style="--c:${hexOf(step.color)}" data-a="open" data-p="step" data-id="${step.k}|${tp.id}">
+    <div class="jk"><span class="jpill">Next step · ${esc(tp.name)}</span><span>${stepNo(step.k)} of 7</span></div>
+    <div class="jrow"><span class="jpic">${pic(step.k,'xl')}</span><div class="jx"><h2>${esc(step.name)}</h2><p>${esc(stepInside(tp,step.k,i))}</p></div><span class="jgo">${ico('chev')}</span></div>
+    <div class="jbar">${STEPS.map(s=>`<i class="${stopDone(tp.id,s.k)?'on':s.k===step.k?'cur':''}"></i>`).join('')}</div></div>`;
 }
-function todayList(T){
-  const pk=dayPick(T);let list=suggestions(T,0); // 8 Dec: the "I have" time chips are gone (his answer)
-  if(pk.first){const i=list.findIndex(x=>x.id===pk.first);if(i>0)list=[list[i],...list.slice(0,i),...list.slice(i+1)]}
-  return list;
+function widgets(){
+  const cc=courseCount(),pc=cc.total?cc.done/cc.total:0,bs=bandSeries(),last=bs[bs.length-1],ex=examNext(),exD=ex?daysBetween(today(),ex.date):null,wl=wordsLearned();
+  const w1=`<div class="wg" data-a="tab" data-t="plan"><div class="wg-h">${tile('target','c-ind')}<span>Course</span></div>
+    <div class="wg-ring">${ringSvg(pc,'#4338FF',66,9)}<b>${Math.round(pc*100)}<small>%</small></b></div><small class="wg-s">${cc.done} of ${cc.total} steps</small></div>`;
+  const w2=`<div class="wg" data-a="tab" data-t="progress"><div class="wg-h">${tile('progress','c-pnk')}<span>Band</span>${last?`<em>${last.b.toFixed(1)}</em>`:''}</div>
+    ${bs.length?bandLine(140,54):`<div class="wg-big"><b style="color:#C7C7CC">${goalBand().toFixed(1)}</b><small>goal</small></div>`}<small class="wg-s">${bs.length?'goal '+goalBand().toFixed(1)+' · '+bs.length+' check'+(bs.length>1?'s':''):'after your first essay or mock'}</small></div>`;
+  const w3=ex?`<div class="wg" data-a="exams"><div class="wg-h">${tile('flag','c-red')}<span>Exam</span></div>
+    <div class="wg-big"><b data-grow="${exD}">${exD}</b><small>${exD===1?'day':'days'}</small></div><small class="wg-s">${esc(ex.name)} · ${esc(fmtShort(ex.date))}</small></div>`
+    :`<div class="wg" data-a="addExam"><div class="wg-h">${tile('flag','c-red')}<span>Exam</span></div><div class="wg-big t3">—</div><small class="wg-s">No exam · tap to add</small></div>`;
+  const w4=`<div class="wg" data-a="open" data-p="words"><div class="wg-h">${tile('words','c-grn')}<span>Words</span>${wl.nw?`<em class="up">+${wl.nw}</em>`:''}</div>
+    <div class="wg-big"><b data-grow="${wl.n}">${wl.n}</b></div><small class="wg-s">words and phrases learned</small></div>`;
+  return `<div class="wgrid">${w1}${w2}${w3}${w4}</div>`;
 }
-function smallUsedThisWeek(T){const m=monOf(T);return Object.keys(S.small).some(d=>S.small[d]&&d>=m&&d<=addDays(m,6)&&d!==T)}
-
 PAGES.today=()=>{
-  const T=today(),list=todayList(T),s=list[0],pk=dayPick(T),fm=focusMins(T),bl=blocksFor(T),n=nowMin();
-  const ex=nextExam(T),exD=ex?daysBetween(T,ex.date):null,tp=topicFor(T),small=!!S.small[T];
-  const kick=paused(T)?'Before the course':'Week '+(weekNo(T)+1)+' · '+tp.name;
-  const card=(x,i)=>{const C=tp&&CONTENT[tp.id],k=x.open&&x.open[0]==='day'?x.open[1]:null,ch=[];
-    if(C&&k==='read')ch.push(C.articles.length+' articles',C.words.reduce((a,g)=>a+g.items.length,0)+' words');
-    if(C&&k==='colS')ch.push(C.colS.length+' for speaking',C.colW.length+' for writing');
-    if(C&&k==='phr')ch.push(C.phrasal.length+' phrasal verbs',C.expr.length+' expressions');
-    if(C&&k==='write')ch.push('Task 2 · 40 min','Task 1 · 20 min');if(C&&k==='speak')ch.push('Part 1 · 2 · 3');
-    return `<div class="sug" style="--c:${HEX[x.color]||'#5856D6'}">${ico(x.icon,'s-big')}<div class="s-top"><span>${esc(small?'Small day':i?'Idea '+(i+1):'Suggested now')}</span><span>${ico('clock')}${hrs(x.mins)}</span></div>
-      <h2>${esc(x.title)}</h2><div class="s-sub">${esc(ch.length?ch.join(' · '):x.why)}</div>
-      <div class="s-go"><button class="s1" data-a="startS" data-id="${x.id}">${ico('play')} Start</button>${x.open?`<button class="s2" data-a="openS" data-id="${x.id}">Open</button>`:''}</div></div>`};
-  const HM=(S.settings.home||{cards:3,ideas:true,doneList:true}),cards=list.slice(0,HM.cards||3).map(card);
-  if(!cards.length)cards.push('<div class="dayc g"><div class="kick t2">Nothing needed</div><h2 style="font-size:24px;margin-top:8px">You are free</h2><div class="t2" style="margin-top:6px">Nothing fits this time. Pick a longer time or rest.</div></div>');
-  const left=bl.filter(b=>b.to>n);
-  const wdone=paused(T)?0:WEEK.filter(w=>stopDone(tp.id,w.k)).length,ti=(wd(T)+6)%7;
-  const dayCard=`<div class="dayc g" data-a="tab" data-t="plan"><div class="kick t2">This week${paused(T)?'':' · '+esc(tp.name)}</div>
-      <div style="display:flex;align-items:center;gap:12px;margin-top:8px">${ringSvg(wdone/7,'#5856D6',44,7)}<div><b style="font-size:20px">${wdone} of 7 days</b><div class="t2" style="font-size:13.5px">${fm} min of focus today</div></div></div>
-      <div class="wk7">${WEEK.map((w,i)=>`<span class="${!paused(T)&&stopDone(tp.id,w.k)?'on':''} ${i===ti?'td':''}"><b>${w.day.slice(0,1)}</b></span>`).join('')}</div></div>`;
-  const alts=HM.ideas===false?[]:list.slice(HM.cards||3);
-  return {html:`<div class="top"><div><div class="ds">${esc(kick)}</div><h1>Today</h1></div>
-      <div class="acts"><button class="rb" data-a="clock" aria-label="Clock">${ico('clock')}</button><button class="rb" data-a="settings" aria-label="Settings">${ico('gear')}</button></div></div>
-    ${ex&&exD<=30?`<div class="banner g" data-a="exams"><span class="ic c-red">${ico('flag')}</span><div style="flex:1"><b>${esc(ex.name)}</b><small>${exD===0?'Today':exD===1?'Tomorrow':'In '+exD+' days'} · ${esc(fmtShort(ex.date))}${ex.time?' · '+ex.time:''}</small></div>${chev}</div>`:''}
-    ${stackHtml([...cards,dayCard],176)}
-    ${alts.length?`<div class="hdr">More ideas<button data-a="skipTop">Not this one</button></div><div class="alts">${alts.map(a=>`<div class="alt g" data-a="altPick" data-id="${a.id}">${tile(a.icon,a.color)}<b>${esc(a.title)}</b><small>${hrs(a.mins)}</small></div>`).join('')}</div>`:''}
-    <div class="hdr">Today</div>
-    <div class="g list">
-      <div class="row" data-a="smallDay">${tile('moon','c-pur')}<div class="rc"><div class="tx">${small?'Small day is on':'Small day'}<small>${small?'Only one short thing today. Tap to turn off.':smallUsedThisWeek(T)?'Already used this week':'One short thing, about 10 minutes'}</small></div><span class="sw ${small?'on':''}"></span></div></div>
-      <div class="row" data-a="clock">${tile('clock','c-ind')}<div class="rc"><div class="tx">Clock<small>Timer, stopwatch, rounds, exam timer, sounds</small></div>${chev}</div></div>
-      ${!paused(T)?`<div class="row" data-a="tab" data-t="learn">${tile(tp.icon,tp.color)}<div class="rc"><div class="tx">This week: ${esc(tp.name)}<small>${WEEK.filter(w=>stopDone(tp.id,w.k)).length} of 7 days done</small></div>${chev}</div></div>`:''}
-    </div>
-    ${fm&&HM.doneList!==false?`<div class="hdr">Done today</div><div class="g list">${S.focusLog.filter(f=>f.date===T).slice(-5).reverse().map(f=>`<div class="row static">${tile('check','c-grn')}<div class="rc"><div class="tx">${esc(f.what||'Focus')}<small>${tm(f.at)}</small></div><span class="rv">${f.mins} min</span></div></div>`).join('')}</div>`:''}`,
-    after:el=>{const st=$('.stack',el);if(st)makeStack(st)}};
+  const T=today(),doneT=Object.entries(S.stops).filter(([,v])=>v&&v.at&&iso(new Date(v.at))===T).map(([k])=>{const [tid,sk]=k.split(':');return {tp:topicById(tid),s:stepOf(sk)}}).filter(x=>x.tp&&x.s);
+  return `${topBar('Today',fmtLong(T).replace(/^\w+, /,''),`<button class="rb" data-a="clock" aria-label="Clock">${ico('clock')}</button><button class="rb" data-a="settings" aria-label="Settings">${ico('gear')}</button>`)}
+    ${nextCard()}${widgets()}
+    ${doneT.length?`<div class="hdr">Done today</div><div class="g list">${doneT.map(x=>`<div class="row" data-a="open" data-p="step" data-id="${x.s.k}|${x.tp.id}">${pic(x.s.k)}<div class="rc"><div class="tx">${esc(x.s.name)}<small>${esc(x.tp.name)}</small></div><span class="okc">${ico('check')}</span></div></div>`).join('')}</div>`:''}`;
 };
 
-function findS(id){return todayList(today()).find(x=>x.id===id)||suggestions(today(),0).find(x=>x.id===id)}
-function startSuggestion(s){
-  if(!s)return;if(s.act&&ACT[s.act])return ACT[s.act]();
-  const tp=topicFor(today()),ref={title:s.title};
-  if(s.id==='main'&&tp)ref.stop=stopKey(tp.id,stopOf(today()).k);
-  if(s.id.startsWith('cu')&&tp)ref.stop=stopKey(tp.id,s.id.slice(2));
-  openClock('timer',{start:{mode:'timer',secs:s.mins*60,label:s.title,ref}});
-}
-ACT.startS=b=>startSuggestion(findS(b.dataset.id));
-ACT.openS=b=>{const s=findS(b.dataset.id);if(s&&s.open)push(s.open[0],s.open[1])};
-ACT.fit=b=>{const pk=dayPick(today());pk.mins=+b.dataset.v;pk.first=null;save();buzz(5);refresh()};
-ACT.altPick=b=>{const s=findS(b.dataset.id);if(!s)return;
-  sheet(sbar(s.title,'Close','')+`<div class="sbody"><div class="g pad" style="display:flex;gap:12px;align-items:center">${tile(s.icon,s.color,'l')}<div><b style="font-size:17px">${hrs(s.mins)}</b><div class="t2" style="font-size:14.5px;margin-top:2px">${esc(s.why)}</div></div></div><div class="sp2"></div>
-    <button class="btn w" id="aGo">${ico('play')} Start now</button><div class="sp"></div>
-    ${s.open?`<button class="btn l w" id="aOpen">Open the material</button><div class="sp"></div>`:''}
-    <button class="btn l w" id="aTop">Put it first</button></div>`,{after:(el,close)=>{
-      $('#aGo',el).onclick=()=>{close();startSuggestion(s)};if($('#aOpen',el))$('#aOpen',el).onclick=()=>{close();push(s.open[0],s.open[1])};
-      $('#aTop',el).onclick=()=>{dayPick(today()).first=s.id;save();close();refresh()}}})};
-ACT.skipTop=()=>{const T=today(),s=todayList(T)[0];if(!s)return;(S.skipped[T]=S.skipped[T]||[]).push(s.id);dayPick(T).first=null;save();toast('Hidden for today');refresh()};
-ACT.smallDay=()=>{const T=today();if(!S.small[T]&&smallUsedThisWeek(T)){toast('Small day is once a week');return}S.small[T]=!S.small[T];save();buzz(8);refresh()};
+/* all the words he learned, by topic (the Words widget) */
+PAGES.words=()=>{
+  const groups=[];topicIds().forEach((id,i)=>{const C=CONTENT[id],tp=topicById(id);if(!C)return;const L=[];
+    if(stopDone(id,'read'))C.words.forEach(g=>L.push([g.sub,g.items]));
+    if(stopDone(id,'colS'))L.push(['Collocations',[...basicOf('col',i),...C.colS,...C.colW]]);
+    if(stopDone(id,'phr'))L.push(['Phrasal verbs + expressions',[...basicOf('pv',i),...C.phrasal,...basicOf('ex',i),...C.expr]]);
+    if(L.length)groups.push({tp,L})});
+  const kept=S.ai.phrases.filter(p=>p.ok);
+  return `<div class="nav"><button class="back" data-a="back">${ico('back')}Today</button></div><div class="lt">Your words</div><div class="lsub">${wordsLearned().n} words and phrases from the steps you finished</div>
+    ${groups.map(g=>g.L.map(([n,items])=>sec(g.tp.name+' · '+n,items.length+'',`<div class="g list">${items.map(x=>`<div class="row" data-a="say" data-t="${esc(x[0])}"><div class="rc"><div class="tx">${esc(x[0])}<small>${esc(x[1]||'')}</small></div>${ico('sound','pl')}</div></div>`).join('')}</div>`)).join('')).join('')}
+    ${kept.length?sec('Kept from the coach',kept.length+'',`<div class="g list">${kept.map(p=>`<div class="row" data-a="say" data-t="${esc(p.to)}"><div class="rc"><div class="tx">${esc(p.to)}${p.from&&p.from!=='chat'?`<small>instead of “${esc(p.from)}”</small>`:''}</div>${ico('sound','pl')}</div></div>`).join('')}</div>`):''}
+    ${!groups.length&&!kept.length?'<div class="g empty" style="margin-top:14px"><b>Nothing yet</b>Finish Reading, Collocations or Phrasal verbs and their words show up here.</div>':''}`;
+};
 ACT.clock=()=>openClock();
 ACT.exams=()=>examsSheet();

@@ -193,7 +193,12 @@ const CONTENT = {
       ['live on', 'to eat only or mostly a certain food', 'When I was a student, I lived on instant noodles.'],
       ['give up', 'to stop doing or eating something', 'Giving up fizzy drinks was harder than I expected.'],
       ['dish out', 'to serve food to people', 'Grandma dished out the plov with a huge spoon.'],
-      ['put on', 'to gain weight', 'I always put on a few kilos over the holidays.']
+      ['put on', 'to gain weight', 'I always put on a few kilos over the holidays.'],
+      ['tuck in', 'to start eating with pleasure (informal)', 'Dinner is ready, so tuck in before it gets cold.'],
+      ['heat up', 'to make cooked food warm again', 'I usually heat up the leftovers from last night for lunch.'],
+      ['go off', 'to become bad and not safe to eat', 'The milk went off because I left it out of the fridge.'],
+      ['stock up on', 'to buy a lot of something to keep at home', 'Before the holidays, families stock up on rice, oil and sugar.'],
+      ['chop up', 'to cut food into small pieces', 'Chop up the onions and fry them until golden.']
     ],
 
     expr: [
